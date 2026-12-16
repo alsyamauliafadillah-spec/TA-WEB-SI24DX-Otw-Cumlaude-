@@ -2,126 +2,215 @@
 "use client";
 
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
-const products = {
-  "vegetable-bowl": {
-    name: "Fresh Vegetable Bowl",
-    store: "Green Kitchen",
-    price: 18000,
-    oldPrice: 30000,
-    rating: "4.9",
-    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1000",
-    description: "Aneka sayuran segar yang disajikan dalam satu mangkuk. Pilihan praktis dan lezat dengan harga lebih hemat.",
-  },
-  "bakery-box": {
-    name: "Fresh Bakery Box",
-    store: "Daily Bread",
-    price: 15000,
-    oldPrice: 25000,
-    rating: "4.8",
-    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1000",
-    description: "Pilihan roti segar dari Daily Bread dengan harga spesial melalui program penyelamatan makanan YumRush.",
-  },
+const product = {
+  id: "croissant-rescue-box",
+  name: "Croissant Rescue Box",
+  store: "Roti Pagi",
+  price: 32200,
+  oldPrice: 64400,
+  rating: "5,0",
+  reviews: 1,
+  stock: 4,
+  contents: "4 × Butter croissant",
+  image:
+    "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1000",
+};
+
+type CartItem = {
+  id: string;
+  name: string;
+  store: string;
+  price: number;
+  quantity: number;
+  contents: string;
+  image: string;
 };
 
 export default function DetailPage() {
   const searchParams = useSearchParams();
-  const productId = searchParams.get("product") || "vegetable-bowl";
-  const product = products[productId as keyof typeof products] || products["vegetable-bowl"];
+  const router = useRouter();
 
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
 
+  const addToCart = () => {
+    const savedCart = localStorage.getItem("yumrush-cart");
+    const cart: CartItem[] = savedCart ? JSON.parse(savedCart) : [];
+
+    const existingItem = cart.find((item) => item.id === product.id);
+    const currentQuantity = existingItem ? existingItem.quantity : 0;
+
+    if (currentQuantity + quantity > product.stock) {
+      setMessage("Jumlah melebihi stok yang tersedia.");
+      return;
+    }
+
+    let updatedCart: CartItem[];
+
+    if (existingItem) {
+      updatedCart = cart.map((item) =>
+        item.id === product.id
+          ? { ...item, quantity: item.quantity + quantity }
+          : item
+      );
+    } else {
+      updatedCart = [
+        ...cart,
+        {
+          id: product.id,
+          name: product.name,
+          store: product.store,
+          price: product.price,
+          quantity,
+          contents: product.contents,
+          image: product.image,
+        },
+      ];
+    }
+
+    localStorage.setItem("yumrush-cart", JSON.stringify(updatedCart));
+    router.push("/cart");
+  };
+
   return (
-    <main className="min-h-screen bg-[#f5f7f4] text-[#252525]">
-      <header className="flex items-center justify-between border-b bg-white px-5 py-4 sm:px-8">
-        <Link href="/" className="text-2xl font-extrabold text-[#16834a]">
-          Yum<span className="text-[#ff914d]">Rush.</span>
+    <main className="min-h-screen bg-white text-[#252b25]">
+      <header className="flex items-center gap-5 border-b border-gray-100 px-5 py-5">
+        <Link
+          href="/"
+          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#e5eae5] text-3xl text-[#194d32]"
+        >
+          ←
         </Link>
-        <Link href="/" className="text-sm font-semibold text-[#145c38]">
-          ← Kembali
-        </Link>
+        <h1 className="text-2xl font-bold text-[#194d32]">Detail Menu</h1>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 py-7 sm:px-8">
-        <p className="text-xs text-gray-500">Beranda / Detail Makanan</p>
+      <div className="mx-auto max-w-2xl pb-10">
+        <img
+          src={product.image}
+          alt={product.name}
+          className="h-[420px] w-full object-cover"
+        />
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-2">
-          <img
-            src={product.image}
-            alt={product.name}
-            className="aspect-square w-full rounded-2xl object-cover"
-          />
+        <section className="relative -mt-7 rounded-t-[36px] bg-white px-5 pb-8 pt-7 sm:px-10">
+          <h2 className="text-3xl font-bold">{product.name}</h2>
 
-          <section>
-            <span className="rounded-full bg-[#fff0e5] px-3 py-1 text-xs font-bold text-[#d87535]">
-              PROMO FOOD RESCUE
+          <p className="mt-5 text-xl font-bold text-[#194d32] underline">
+            {product.store}
+          </p>
+
+          <p className="mt-7 text-xl">
+            <span className="font-bold text-[#a94116]">★</span>{" "}
+            <strong className="text-[#194d32]">
+              {product.rating} dari 5
+            </strong>{" "}
+            <span className="text-gray-500">
+              ({product.reviews} ulasan)
             </span>
+          </p>
 
-            <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">
-              {product.name}
-            </h1>
-            <p className="mt-2 text-sm text-gray-500">
-              {product.store} · ⭐ {product.rating}
+          <div className="mt-7">
+            <p className="text-3xl font-extrabold text-[#194d32]">
+              Rp{product.price.toLocaleString("id-ID")}
+              <span className="text-xl text-gray-600"> /paket</span>
             </p>
 
-            <div className="mt-5 flex items-center gap-3">
-              <p className="text-2xl font-extrabold text-[#16834a]">
-                Rp{product.price.toLocaleString("id-ID")}
-              </p>
-              <p className="text-sm text-gray-400 line-through">
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <span className="text-xl text-gray-500 line-through">
                 Rp{product.oldPrice.toLocaleString("id-ID")}
+              </span>
+              <span className="rounded-lg bg-red-50 px-3 py-1 font-bold text-red-700">
+                50% OFF
+              </span>
+            </div>
+
+            <p className="mt-3 text-lg text-gray-600">
+              ◷ Promo Food Rescue
+            </p>
+            <p className="mt-3 font-bold text-gray-600">
+              Sisa {product.stock} paket
+            </p>
+            <p className="mt-3 text-gray-600">
+              Batas pemesanan online: <strong>20.45 WIB</strong>
+            </p>
+          </div>
+
+          <div className="mt-10 rounded-[28px] bg-[#f3f6f1] p-6">
+            <h3 className="text-2xl font-bold text-[#194d32]">
+              Isi 1 Paket
+            </h3>
+            <ul className="mt-6 list-inside list-disc text-xl">
+              <li>{product.contents}</li>
+            </ul>
+          </div>
+
+          <div className="mt-7 rounded-[28px] bg-[#eaf4ec] p-6">
+            <h3 className="text-2xl font-bold text-[#194d32]">
+              Informasi Pengambilan & Konsumsi
+            </h3>
+
+            <div className="mt-8 border-b border-[#cbdccd] pb-5">
+              <p className="text-xl font-bold">Batas Pengambilan</p>
+              <p className="mt-2 text-lg">
+                Maksimal pukul 20.45 WIB.
               </p>
             </div>
 
-            <div className="my-6 border-t" />
+            <div className="pt-5">
+              <p className="text-xl font-bold">Batas Konsumsi</p>
+              <p className="mt-2 text-lg">
+                Perhatikan informasi kesegaran dan konsumsi produk dari merchant.
+              </p>
+            </div>
+          </div>
 
-            <h2 className="font-bold">Deskripsi Produk</h2>
-            <p className="mt-2 text-sm leading-relaxed text-gray-600">
-              {product.description}
+          <div className="mt-8 rounded-2xl border border-gray-200 p-5">
+            <p className="font-bold text-[#194d32]">Jumlah Paket</p>
+
+            <div className="mt-4 flex items-center justify-between">
+              <span className="text-gray-600">Pilih jumlah paket</span>
+
+              <div className="flex items-center gap-5 rounded-full border px-4 py-2">
+                <button
+                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  className="text-xl font-bold text-[#194d32]"
+                >
+                  −
+                </button>
+
+                <span className="font-bold">{quantity}</span>
+
+                <button
+                  onClick={() =>
+                    setQuantity(Math.min(product.stock, quantity + 1))
+                  }
+                  className="text-xl font-bold text-[#194d32]"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <p className="mt-4 text-lg font-extrabold text-[#194d32]">
+              Total: Rp{(product.price * quantity).toLocaleString("id-ID")}
             </p>
 
-            <div className="mt-6 rounded-xl bg-[#edf6ee] p-4">
-              <p className="text-sm font-bold text-[#145c38]">Informasi Penawaran</p>
-              <p className="mt-2 text-xs leading-relaxed text-gray-600">
-                Produk tersedia selama persediaan masih ada. Pastikan pesanan
-                diambil sesuai informasi toko.
-              </p>
-            </div>
-
-            <div className="mt-6 flex items-center justify-between">
-              <p className="text-sm font-bold">Jumlah Pesanan</p>
-              <div className="flex items-center gap-4 rounded-full border bg-white px-3 py-2">
-                <button onClick={() => setQuantity(Math.max(1, quantity - 1))}>−</button>
-                <span className="min-w-4 text-center text-sm font-bold">{quantity}</span>
-                <button onClick={() => setQuantity(quantity + 1)}>+</button>
-              </div>
-            </div>
-
-            <div className="mt-5 flex items-center justify-between border-t pt-5">
-              <div>
-                <p className="text-xs text-gray-500">Total Harga</p>
-                <p className="mt-1 text-xl font-extrabold text-[#145c38]">
-                  Rp{(product.price * quantity).toLocaleString("id-ID")}
-                </p>
-              </div>
-              <button
-                onClick={() => setMessage(`${quantity} ${product.name} dipilih. Keranjang akan dihubungkan pada langkah berikutnya.`)}
-                className="rounded-xl bg-[#145c38] px-6 py-3.5 text-sm font-bold text-white hover:bg-[#16834a]"
-              >
-                + Keranjang
-              </button>
-            </div>
+            <button
+              onClick={addToCart}
+              className="mt-6 w-full rounded-2xl bg-[#194d32] px-5 py-4 text-lg font-bold text-white hover:bg-[#22633f]"
+            >
+              Tambah ke Keranjang
+            </button>
 
             {message && (
-              <p role="status" className="mt-4 rounded-lg bg-[#edf6ee] p-3 text-sm text-[#145c38]">
+              <p className="mt-3 text-sm font-semibold text-red-600">
                 {message}
               </p>
             )}
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
     </main>
   );
