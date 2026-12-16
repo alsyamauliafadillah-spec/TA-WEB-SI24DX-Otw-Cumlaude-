@@ -2,11 +2,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 const categories = ["Semua", "Makanan", "Minuman", "Bakery", "Rescue Food"];
 
 const foods = [
   {
+    id: "vegetable-bowl",
     name: "Fresh Vegetable Bowl",
     store: "Green Kitchen",
     price: "Rp18.000",
@@ -14,10 +16,10 @@ const foods = [
     discount: "40%",
     rating: "4.9",
     category: "Makanan",
-    image:
-      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700",
+    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700",
   },
   {
+    id: "bakery-box",
     name: "Fresh Bakery Box",
     store: "Daily Bread",
     price: "Rp15.000",
@@ -25,8 +27,7 @@ const foods = [
     discount: "40%",
     rating: "4.8",
     category: "Bakery",
-    image:
-      "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700",
+    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700",
   },
 ];
 
@@ -59,10 +60,7 @@ export default function Home() {
                 Save food, save money!
               </p>
             </div>
-            <button
-              aria-label="Notifikasi"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-50 text-xl"
-            >
+            <button aria-label="Notifikasi" className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-50 text-xl">
               ♡
             </button>
           </div>
@@ -108,9 +106,9 @@ export default function Home() {
               <p className="mt-2 text-xs leading-relaxed text-white/85">
                 Nikmati makanan favorit dengan harga lebih hemat.
               </p>
-              <button className="mt-4 rounded-full bg-[#ff914d] px-4 py-2 text-xs font-bold text-white">
+              <Link href="/explore" className="mt-4 inline-block rounded-full bg-[#ff914d] px-4 py-2 text-xs font-bold text-white">
                 Jelajahi sekarang →
-              </button>
+              </Link>
             </div>
             <div className="absolute -right-5 -bottom-5 flex h-40 w-40 items-center justify-center rounded-full bg-white/10 text-7xl">
               🥗
@@ -130,45 +128,30 @@ export default function Home() {
               Lihat semua →
             </button>
           </div>
-
           <div className="mt-3 flex items-center justify-between rounded-xl border border-dashed border-[#ff914d] bg-[#fff7f0] p-4">
             <div>
-              <p className="text-xs font-semibold text-[#ff914d]">
-                SPECIAL OFFER
-              </p>
-              <h3 className="mt-1 text-xl font-extrabold text-[#252525]">
-                DISKON 20%
-              </h3>
-              <p className="mt-1 text-[11px] text-gray-500">
-                Untuk pesanan pilihan
-              </p>
+              <p className="text-xs font-semibold text-[#ff914d]">SPECIAL OFFER</p>
+              <h3 className="mt-1 text-xl font-extrabold text-[#252525]">DISKON 20%</h3>
+              <p className="mt-1 text-[11px] text-gray-500">Untuk pesanan pilihan</p>
             </div>
-            <div className="rounded-lg bg-[#ff914d] px-4 py-2 text-xs font-bold text-white">
-              PAKAI
-            </div>
+            <div className="rounded-lg bg-[#ff914d] px-4 py-2 text-xs font-bold text-white">PAKAI</div>
           </div>
         </section>
 
         <section className="px-5 pt-6">
           <div className="rounded-xl bg-[#f0f8f1] p-4">
-            <h2 className="font-bold text-[#16834a]">
-              🌱 Dampak baik YumRush
-            </h2>
+            <h2 className="font-bold text-[#16834a]">🌱 Dampak baik YumRush</h2>
             <p className="mt-1 text-xs text-gray-500">
               Setiap pembelian ikut membantu mengurangi food waste.
             </p>
             <div className="mt-4 grid grid-cols-2 gap-3">
               <div className="rounded-lg bg-white p-3">
                 <p className="text-xl font-extrabold text-[#16834a]">1.250</p>
-                <p className="mt-1 text-[10px] text-gray-500">
-                  Porsi makanan terselamatkan
-                </p>
+                <p className="mt-1 text-[10px] text-gray-500">Porsi makanan terselamatkan</p>
               </div>
               <div className="rounded-lg bg-white p-3">
                 <p className="text-xl font-extrabold text-[#16834a]">85</p>
-                <p className="mt-1 text-[10px] text-gray-500">
-                  Mitra bergabung
-                </p>
+                <p className="mt-1 text-[10px] text-gray-500">Mitra bergabung</p>
               </div>
             </div>
           </div>
@@ -177,7 +160,7 @@ export default function Home() {
         <section className="px-5 pt-6">
           <div className="flex items-center justify-between">
             <h2 className="font-bold">Kategori pilihan</h2>
-            <span className="text-xs text-[#16834a]">Lihat semua →</span>
+            <Link href="/explore" className="text-xs text-[#16834a]">Lihat semua →</Link>
           </div>
           <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
             {categories.map((item) => (
@@ -185,9 +168,7 @@ export default function Home() {
                 key={item}
                 onClick={() => setCategory(item)}
                 className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${
-                  category === item
-                    ? "bg-[#16834a] text-white"
-                    : "bg-gray-100 text-gray-600"
+                  category === item ? "bg-[#16834a] text-white" : "bg-gray-100 text-gray-600"
                 }`}
               >
                 {item}
@@ -200,20 +181,19 @@ export default function Home() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-bold">Rekomendasi untukmu</h2>
-              <p className="mt-1 text-xs text-gray-500">
-                Pilihan makanan hemat hari ini
-              </p>
+              <p className="mt-1 text-xs text-gray-500">Pilihan makanan hemat hari ini</p>
             </div>
-            <button className="text-xs font-semibold text-[#16834a]">
+            <Link href="/explore" className="text-xs font-semibold text-[#16834a]">
               Lihat semua →
-            </button>
+            </Link>
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3">
             {filteredFoods.map((food) => (
-              <button
-                key={food.name}
-                className="overflow-hidden rounded-xl border border-gray-100 text-left"
+              <Link
+                href={`/detail?product=${food.id}`}
+                key={food.id}
+                className="overflow-hidden rounded-xl border border-gray-100 text-left transition hover:shadow-md"
               >
                 <div
                   className="relative h-32 bg-cover bg-center"
@@ -228,26 +208,18 @@ export default function Home() {
                   <p className="mt-1 text-[10px] text-gray-500">
                     {food.store} · ⭐ {food.rating}
                   </p>
-                  <p className="mt-2 text-sm font-extrabold text-[#16834a]">
-                    {food.price}
-                  </p>
-                  <p className="text-[10px] text-gray-400 line-through">
-                    {food.oldPrice}
-                  </p>
+                  <p className="mt-2 text-sm font-extrabold text-[#16834a]">{food.price}</p>
+                  <p className="text-[10px] text-gray-400 line-through">{food.oldPrice}</p>
+                  <p className="mt-2 text-[10px] font-bold text-[#16834a]">Lihat Detail →</p>
                 </div>
-              </button>
+              </Link>
             ))}
           </div>
 
           {filteredFoods.length === 0 && (
             <div className="py-10 text-center">
               <p className="text-3xl">🔎</p>
-              <p className="mt-3 text-sm font-semibold text-gray-600">
-                Makanan tidak ditemukan
-              </p>
-              <p className="mt-1 text-xs text-gray-400">
-                Coba kata kunci atau kategori lainnya.
-              </p>
+              <p className="mt-3 text-sm font-semibold text-gray-600">Makanan tidak ditemukan</p>
               <button
                 onClick={() => {
                   setSearch("");
@@ -273,9 +245,7 @@ export default function Home() {
               key={name}
               onClick={() => setActiveTab(name)}
               className={`flex flex-col items-center gap-1 text-[10px] ${
-                activeTab === name
-                  ? "font-bold text-[#16834a]"
-                  : "text-gray-400"
+                activeTab === name ? "font-bold text-[#16834a]" : "text-gray-400"
               }`}
             >
               <span className="text-xl">{icon}</span>
