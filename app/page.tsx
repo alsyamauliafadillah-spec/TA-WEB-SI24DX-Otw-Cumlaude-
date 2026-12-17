@@ -1,256 +1,212 @@
 
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 
-const categories = ["Semua", "Makanan", "Minuman", "Bakery", "Rescue Food"];
-
-const foods = [
+const impactItems = [
   {
-    id: "vegetable-bowl",
-    name: "Fresh Vegetable Bowl",
-    store: "Green Kitchen",
-    price: "Rp18.000",
-    oldPrice: "Rp30.000",
-    discount: "40%",
-    rating: "4.9",
-    category: "Makanan",
-    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700",
+    icon: "♧",
+    value: "244",
+    label: "Porsi terselamatkan",
   },
   {
-    id: "bakery-box",
-    name: "Fresh Bakery Box",
-    store: "Daily Bread",
-    price: "Rp15.000",
-    oldPrice: "Rp25.000",
-    discount: "40%",
-    rating: "4.8",
-    category: "Bakery",
-    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700",
+    icon: "♧",
+    value: "Rp427.720",
+    label: "Uang yang dihemat",
   },
 ];
 
-export default function Home() {
-  const [category, setCategory] = useState("Semua");
-  const [activeTab, setActiveTab] = useState("Home");
-  const [search, setSearch] = useState("");
-
-  const filteredFoods = foods.filter((food) => {
-    const matchesSearch = `${food.name} ${food.store}`
-      .toLowerCase()
-      .includes(search.trim().toLowerCase());
-
-    const matchesCategory =
-      category === "Semua" || food.category === category;
-
-    return matchesSearch && matchesCategory;
-  });
-
+function CartIcon() {
   return (
-    <main className="min-h-screen bg-[#f7f8f5] text-[#252525]">
-      <div className="mx-auto min-h-screen max-w-[480px] bg-white pb-24 shadow-sm">
-        <header className="px-5 pt-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-[#16834a]">
-                Yum<span className="text-[#ff914d]">Rush.</span>
-              </h1>
-              <p className="mt-1 text-xs text-gray-500">
-                Save food, save money!
-              </p>
-            </div>
-            <button aria-label="Notifikasi" className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-50 text-xl">
-              ♡
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M5 8h14l-1 12H6L5 8Z" />
+      <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+    </svg>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" />
+      <path d="M10 21h4" />
+    </svg>
+  );
+}
+
+function LocationIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
+  );
+}
+
+export default function Home() {
+  return (
+    <main className="min-h-screen bg-[#f8faf8] text-[#252b25]">
+      <div className="mx-auto min-h-screen w-full max-w-[1200px] bg-white pb-28 shadow-sm">
+
+        {/* HEADER */}
+        <header className="flex items-center justify-between gap-3 border-b border-[#edf0ed] px-5 py-4 sm:px-8">
+          <button className="flex items-center gap-3 rounded-2xl bg-[#f1f6f1] px-4 py-3 text-[#194d32]">
+            <LocationIcon />
+            <span className="text-sm font-bold sm:text-base">
+              Bandar Lampung
+            </span>
+          </button>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/cart"
+              aria-label="Keranjang"
+              className="relative flex h-12 w-12 items-center justify-center rounded-full border border-[#e8ece8] text-[#194d32]"
+            >
+              <CartIcon />
+            </Link>
+
+            <button
+              aria-label="Notifikasi"
+              className="relative flex h-12 w-12 items-center justify-center rounded-full border border-[#e8ece8] text-[#194d32]"
+            >
+              <BellIcon />
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#ff8735]" />
             </button>
-          </div>
 
-          <div className="mt-6 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-gray-500">Lokasi pengiriman</p>
-              <button className="mt-1 flex items-center gap-2 text-sm font-bold">
-                <span className="text-[#16834a]">●</span>
-                Bandar Lampung
-                <span className="text-[#16834a]">⌄</span>
-              </button>
-            </div>
-            <div className="rounded-full bg-[#eaf5ed] px-3 py-2 text-xs font-semibold text-[#16834a]">
-              📍 Ubah lokasi
-            </div>
-          </div>
-
-          <div className="mt-5 flex items-center gap-3 rounded-xl border border-gray-100 bg-[#f8f9f7] px-4 py-3">
-            <span className="text-gray-400">⌕</span>
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari makanan atau toko..."
-              className="w-full bg-transparent text-sm outline-none"
-            />
+            <Link
+              href="/profile"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#edf5ee] font-bold text-[#194d32]"
+            >
+              N
+            </Link>
           </div>
         </header>
 
-        <section className="px-5 pt-6">
-          <div className="relative overflow-hidden rounded-2xl bg-[#16834a] p-5 text-white">
-            <div className="relative z-10 max-w-[65%]">
-              <span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-semibold">
-                FOOD RESCUE
-              </span>
-              <h2 className="mt-4 text-2xl font-extrabold leading-tight">
-                Makanan baik,
-                <br />
-                jangan sampai
-                <br />
-                terbuang!
-              </h2>
-              <p className="mt-2 text-xs leading-relaxed text-white/85">
-                Nikmati makanan favorit dengan harga lebih hemat.
-              </p>
-              <Link href="/explore" className="mt-4 inline-block rounded-full bg-[#ff914d] px-4 py-2 text-xs font-bold text-white">
-                Jelajahi sekarang →
-              </Link>
-            </div>
-            <div className="absolute -right-5 -bottom-5 flex h-40 w-40 items-center justify-center rounded-full bg-white/10 text-7xl">
-              🥗
-            </div>
-          </div>
-        </section>
+        {/* KONTEN BERANDA */}
+        <div className="px-5 sm:px-8">
 
-        <section className="px-5 pt-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-bold">Voucher untuk kamu</h2>
-              <p className="mt-1 text-xs text-gray-500">
-                Hemat lebih banyak setiap pesanan
-              </p>
-            </div>
-            <button className="text-xs font-semibold text-[#16834a]">
-              Lihat semua →
-            </button>
-          </div>
-          <div className="mt-3 flex items-center justify-between rounded-xl border border-dashed border-[#ff914d] bg-[#fff7f0] p-4">
-            <div>
-              <p className="text-xs font-semibold text-[#ff914d]">SPECIAL OFFER</p>
-              <h3 className="mt-1 text-xl font-extrabold text-[#252525]">DISKON 20%</h3>
-              <p className="mt-1 text-[11px] text-gray-500">Untuk pesanan pilihan</p>
-            </div>
-            <div className="rounded-lg bg-[#ff914d] px-4 py-2 text-xs font-bold text-white">PAKAI</div>
-          </div>
-        </section>
-
-        <section className="px-5 pt-6">
-          <div className="rounded-xl bg-[#f0f8f1] p-4">
-            <h2 className="font-bold text-[#16834a]">🌱 Dampak baik YumRush</h2>
-            <p className="mt-1 text-xs text-gray-500">
-              Setiap pembelian ikut membantu mengurangi food waste.
+          {/* SAPAAN */}
+          <section className="pb-7 pt-3">
+            <p className="text-base font-semibold text-[#737a73]">
+              Halo, Nazwa!
             </p>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-lg bg-white p-3">
-                <p className="text-xl font-extrabold text-[#16834a]">1.250</p>
-                <p className="mt-1 text-[10px] text-gray-500">Porsi makanan terselamatkan</p>
-              </div>
-              <div className="rounded-lg bg-white p-3">
-                <p className="text-xl font-extrabold text-[#16834a]">85</p>
-                <p className="mt-1 text-[10px] text-gray-500">Mitra bergabung</p>
-              </div>
-            </div>
-          </div>
-        </section>
+            <h1 className="mt-2 text-[27px] font-extrabold leading-tight tracking-tight sm:text-4xl">
+              Makanan enak ada di dekatmu.
+            </h1>
+          </section>
 
-        <section className="px-5 pt-6">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold">Kategori pilihan</h2>
-            <Link href="/explore" className="text-xs text-[#16834a]">Lihat semua →</Link>
-          </div>
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
-            {categories.map((item) => (
-              <button
-                key={item}
-                onClick={() => setCategory(item)}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${
-                  category === item ? "bg-[#16834a] text-white" : "bg-gray-100 text-gray-600"
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </section>
+          {/* FOOD RESCUE BANNER */}
+          <section className="relative min-h-[265px] overflow-hidden rounded-[30px] bg-[#164c32] sm:min-h-[300px]">
+            <div className="absolute inset-0 bg-gradient-to-r from-[#164c32] via-[#164c32]/95 to-transparent" />
 
-        <section className="px-5 pt-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-bold">Rekomendasi untukmu</h2>
-              <p className="mt-1 text-xs text-gray-500">Pilihan makanan hemat hari ini</p>
-            </div>
-            <Link href="/explore" className="text-xs font-semibold text-[#16834a]">
-              Lihat semua →
-            </Link>
-          </div>
+            <img
+              src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1000"
+              alt="Makanan Food Rescue"
+              className="absolute right-0 top-0 h-full w-[52%] object-cover"
+            />
 
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            {filteredFoods.map((food) => (
+            <div className="absolute inset-0 bg-gradient-to-r from-[#164c32] via-[#164c32]/95 to-transparent" />
+
+            <div className="relative z-10 flex min-h-[265px] max-w-[520px] flex-col items-start justify-center p-5 sm:min-h-[300px] sm:p-8">
+              <p className="text-sm font-extrabold tracking-[3px] text-[#ffd4a9]">
+                FOOD RESCUE
+              </p>
+
+              <h2 className="mt-3 text-[23px] font-extrabold leading-tight text-white sm:text-3xl">
+                Selamatkan makanan.
+                <br />
+                Belanja lebih hemat.
+              </h2>
+
+              <p className="mt-3 max-w-[300px] text-base leading-relaxed text-white/90 sm:text-lg">
+                Temukan menu lokal dengan harga spesial.
+              </p>
+
               <Link
-                href={`/detail?product=${food.id}`}
-                key={food.id}
-                className="overflow-hidden rounded-xl border border-gray-100 text-left transition hover:shadow-md"
+                href="/explore"
+                className="mt-5 rounded-2xl bg-[#ff8735] px-5 py-4 text-base font-extrabold text-[#44240f] transition hover:bg-[#ff9b59]"
               >
-                <div
-                  className="relative h-32 bg-cover bg-center"
-                  style={{ backgroundImage: `url("${food.image}")` }}
-                >
-                  <span className="absolute left-2 top-2 rounded-md bg-[#ff914d] px-2 py-1 text-[10px] font-bold text-white">
-                    -{food.discount}
-                  </span>
-                </div>
-                <div className="p-3">
-                  <p className="truncate text-sm font-bold">{food.name}</p>
-                  <p className="mt-1 text-[10px] text-gray-500">
-                    {food.store} · ⭐ {food.rating}
-                  </p>
-                  <p className="mt-2 text-sm font-extrabold text-[#16834a]">{food.price}</p>
-                  <p className="text-[10px] text-gray-400 line-through">{food.oldPrice}</p>
-                  <p className="mt-2 text-[10px] font-bold text-[#16834a]">Lihat Detail →</p>
-                </div>
+                Jelajahi Sekarang
               </Link>
-            ))}
-          </div>
-
-          {filteredFoods.length === 0 && (
-            <div className="py-10 text-center">
-              <p className="text-3xl">🔎</p>
-              <p className="mt-3 text-sm font-semibold text-gray-600">Makanan tidak ditemukan</p>
-              <button
-                onClick={() => {
-                  setSearch("");
-                  setCategory("Semua");
-                }}
-                className="mt-4 rounded-full bg-[#16834a] px-5 py-2 text-xs font-bold text-white"
-              >
-                Reset pencarian
-              </button>
             </div>
-          )}
-        </section>
+          </section>
 
-        <nav className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 justify-around border-t border-gray-100 bg-white px-3 py-3">
+          {/* VOUCHER */}
+          <section className="mt-6 rounded-[24px] border border-[#eadccc] bg-[#fff8ef] p-5 sm:p-7">
+            <p className="text-sm font-extrabold tracking-wide text-[#99502e]">
+              PROMO PENGGUNA BARU
+            </p>
+
+            <h2 className="mt-2 text-xl font-extrabold text-[#392b22]">
+              Selamat datang di Yumrush!
+            </h2>
+
+            <p className="mt-2 max-w-[500px] text-base leading-relaxed text-[#55473e]">
+              Voucher spesial untuk transaksi pertama,
+              ditanggung Yumrush.
+            </p>
+
+            <Link
+              href="/voucher"
+              className="mt-4 inline-flex rounded-2xl bg-[#164c32] px-5 py-3.5 text-base font-bold text-white transition hover:bg-[#22633f]"
+            >
+              Lihat Voucher
+            </Link>
+          </section>
+
+          {/* DAMPAK BAIKMU */}
+          <section className="mt-8">
+            <h2 className="text-[21px] font-extrabold text-[#194d32]">
+              Dampak Baikmu
+            </h2>
+
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5">
+              {impactItems.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-[24px] bg-[#edf5ef] p-4 sm:p-6"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-2xl text-[#194d32]">
+                    {item.icon}
+                  </div>
+
+                  <p className="mt-4 text-xl font-extrabold text-[#194d32] sm:text-2xl">
+                    {item.value}
+                  </p>
+
+                  <p className="mt-1 text-sm font-bold text-[#526458] sm:text-base">
+                    {item.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* NAVIGASI BAWAH */}
+        <nav className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-[1200px] -translate-x-1/2 items-center justify-around border-t border-[#e9eee9] bg-white px-2 py-3 shadow-[0_-4px_15px_rgba(0,0,0,0.04)]">
           {[
-            ["Home", "⌂"],
-            ["Explore", "⌕"],
-            ["Pesanan", "▤"],
-            ["Favorit", "♡"],
-            ["Profil", "♙"],
-          ].map(([name, icon]) => (
-            <button
-              key={name}
-              onClick={() => setActiveTab(name)}
-              className={`flex flex-col items-center gap-1 text-[10px] ${
-                activeTab === name ? "font-bold text-[#16834a]" : "text-gray-400"
+            { name: "Beranda", icon: "⌂", href: "/" },
+            { name: "Jelajahi", icon: "⊙", href: "/explore" },
+            { name: "Favorit", icon: "♡", href: "/favorites" },
+            { name: "Pesanan", icon: "▢", href: "/orders" },
+            { name: "Profil", icon: "♙", href: "/profile" },
+          ].map((item, index) => (
+            <Link
+              key={item.name}
+              href={item.href}
+              className={`flex min-w-0 flex-col items-center gap-1 ${
+                index === 0 ? "text-[#194d32]" : "text-[#777e77]"
               }`}
             >
-              <span className="text-xl">{icon}</span>
-              {name}
-            </button>
+              <span className="flex h-8 items-center text-2xl">
+                {item.icon}
+              </span>
+              <span className="text-xs font-bold sm:text-sm">
+                {item.name}
+              </span>
+            </Link>
           ))}
         </nav>
       </div>
