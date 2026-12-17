@@ -137,17 +137,19 @@ const money = (value: number) =>
   }).format(value);
 
 function statusStyle(status: OrderStatus) {
-  if (status === "Menunggu konfirmasi")
-    return "bg-sky-100 text-sky-800";
-  if (status === "Sedang diproses")
-    return "bg-orange-100 text-orange-800";
+  if (status === "Menunggu konfirmasi") return "bg-sky-100 text-sky-800";
+  if (status === "Sedang diproses") return "bg-orange-100 text-orange-800";
   if (status === "Siap diambil / menunggu kurir")
     return "bg-blue-100 text-blue-800";
   return "bg-emerald-100 text-emerald-800";
 }
 
+function getStatusIndex(status: OrderStatus) {
+  return statusOptions.indexOf(status);
+}
+
 export default function AdminOrdersPage() {
-  const [orders, setOrders] = useState(initialOrders);
+  const [orders] = useState(initialOrders);
   const [filter, setFilter] = useState("Semua");
   const [selected, setSelected] = useState<Order | null>(null);
 
@@ -155,18 +157,6 @@ export default function AdminOrdersPage() {
     if (filter === "Semua") return orders;
     return orders.filter((order) => order.status === filter);
   }, [orders, filter]);
-
-  const updateStatus = (id: string, status: OrderStatus) => {
-    setOrders((current) =>
-      current.map((order) =>
-        order.id === id ? { ...order, status } : order
-      )
-    );
-
-    setSelected((current) =>
-      current?.id === id ? { ...current, status } : current
-    );
-  };
 
   const menuItems = [
     { label: "Dashboard", href: "/admin", icon: "▦" },
@@ -225,6 +215,9 @@ export default function AdminOrdersPage() {
             <h1 className="mt-1 text-xl font-bold text-[#174b45]">
               Manajemen Pesanan
             </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Pantau transaksi dan perkembangan pesanan di platform.
+            </p>
           </div>
           <div className="flex items-center gap-3">
             <button className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium">
@@ -235,6 +228,16 @@ export default function AdminOrdersPage() {
         </header>
 
         <section className="p-4 md:p-8">
+          <div className="mb-5 rounded-2xl border border-[#d6e9e4] bg-[#eaf5f1] p-4">
+            <p className="font-semibold text-[#174b45]">
+              Pemantauan pesanan
+            </p>
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              Admin bertugas memantau transaksi. Pembaruan status operasional
+              dilakukan oleh seller atau sistem sesuai tahapan pesanan.
+            </p>
+          </div>
+
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-5 py-5">
               <label htmlFor="order-filter" className="text-sm font-semibold">
@@ -337,8 +340,9 @@ export default function AdminOrdersPage() {
               </table>
             </div>
           </div>
+
           <p className="mt-3 text-xs text-slate-500">
-            Data pesanan ini merupakan data simulasi untuk tampilan Admin Yumrush.
+            Data pesanan pada halaman ini masih berupa simulasi.
           </p>
         </section>
       </main>
@@ -397,34 +401,69 @@ export default function AdminOrdersPage() {
               ))}
             </div>
 
-            <div className="mt-5">
-              <label
-                htmlFor="order-status"
-                className="mb-2 block text-sm font-semibold"
-              >
-                Ubah status pesanan
-              </label>
-              <select
-                id="order-status"
-                value={selected.status}
-                onChange={(e) =>
-                  updateStatus(selected.id, e.target.value as OrderStatus)
-                }
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-[#347d70]"
-              >
-                {statusOptions.map((status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-              </select>
+            <div className="mt-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-bold text-[#174b45]">Status pesanan</h3>
+                <span
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${statusStyle(
+                    selected.status
+                  )}`}
+                >
+                  {selected.status}
+                </span>
+              </div>
+
+              <div className="mt-5 space-y-4">
+                {statusOptions.map((status, index) => {
+                  const currentIndex = getStatusIndex(selected.status);
+                  const isComplete = index < currentIndex;
+                  const isCurrent = index === currentIndex;
+
+                  return (
+                    <div key={status} className="flex items-start gap-3">
+                      <div
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                          isComplete || isCurrent
+                            ? "bg-[#174b45] text-white"
+                            : "bg-slate-100 text-slate-400"
+                        }`}
+                      >
+                        {isComplete ? "✓" : index + 1}
+                      </div>
+                      <div className="min-w-0 pt-1">
+                        <p
+                          className={`text-sm font-semibold ${
+                            isComplete || isCurrent
+                              ? "text-[#174b45]"
+                              : "text-slate-400"
+                          }`}
+                        >
+                          {status}
+                        </p>
+                        {isCurrent && (
+                          <p className="mt-1 text-xs text-[#63847e]">
+                            Status pesanan saat ini
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-5 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">
+              Admin hanya memantau perkembangan pesanan. Status diperbarui
+              melalui proses seller dan sistem, bukan dari halaman ini.
+              Tampilan alur di atas merupakan ilustrasi berdasarkan status
+              simulasi, bukan catatan waktu perubahan yang sebenarnya.
             </div>
 
             <button
               onClick={() => setSelected(null)}
               className="mt-5 w-full rounded-xl bg-[#174b45] px-4 py-3 text-sm font-semibold text-white hover:bg-[#23645a]"
             >
-              Selesai
+              Tutup detail
             </button>
           </div>
         </div>
@@ -432,4 +471,3 @@ export default function AdminOrdersPage() {
     </div>
   );
 }
-
