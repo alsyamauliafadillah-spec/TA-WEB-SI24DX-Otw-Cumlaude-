@@ -1,130 +1,249 @@
 
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 
+const categories = ["Semua", "Bakery", "Makanan", "Camilan"];
+
 const foods = [
-  { name: "Fresh Vegetable Bowl", store: "Green Kitchen", price: "Rp18.000", old: "Rp30.000", category: "Makanan", rating: "4.9", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700" },
-  { name: "Fresh Bakery Box", store: "Daily Bread", price: "Rp15.000", old: "Rp25.000", category: "Bakery", rating: "4.8", image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700" },
-  { name: "Fresh Sushi Box", store: "Sushi House", price: "Rp22.000", old: "Rp35.000", category: "Makanan", rating: "4.9", image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=700" },
-  { name: "Fruit Dessert", store: "Sweet Corner", price: "Rp12.000", old: "Rp20.000", category: "Dessert", rating: "4.8", image: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=700" },
-  { name: "Chocolate Croissant", store: "Daily Bread", price: "Rp13.000", old: "Rp22.000", category: "Bakery", rating: "4.7", image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=700" },
-  { name: "Chicken Rice Bowl", store: "Daily Meal", price: "Rp20.000", old: "Rp32.000", category: "Makanan", rating: "4.8", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700" },
+  {
+    name: "Croissant Rescue Box",
+    store: "Roti Pagi",
+    category: "Bakery",
+    image:
+      "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=700",
+    price: "Rp32.200",
+  },
+  {
+    name: "Sushi Rescue Box",
+    store: "Kopi Halaman",
+    category: "Makanan",
+    image:
+      "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=700",
+    price: "Lihat detail",
+  },
 ];
 
-const categories = ["Semua", "Makanan", "Bakery", "Dessert"];
+function BottomNav() {
+  const items = [
+    { label: "Beranda", href: "/", icon: "⌂" },
+    { label: "Jelajahi", href: "/explore", icon: "◎" },
+    { label: "Favorit", href: "/favorites", icon: "♡" },
+    { label: "Pesanan", href: "/orders", icon: "▢" },
+    { label: "Profil", href: "/profile", icon: "♙" },
+  ];
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#e8ece7] bg-white">
+      <div className="mx-auto grid max-w-[520px] grid-cols-5 px-2 py-2">
+        {items.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className={`flex flex-col items-center gap-1 rounded-xl py-1 text-[11px] font-semibold ${
+              item.label === "Jelajahi"
+                ? "text-[#145c38]"
+                : "text-[#68716b]"
+            }`}
+          >
+            <span
+              className={`flex h-8 w-10 items-center justify-center rounded-full text-xl ${
+                item.label === "Jelajahi" ? "bg-[#edf4ee]" : ""
+              }`}
+            >
+              {item.icon}
+            </span>
+            {item.label}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}
 
 export default function ExplorePage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Semua");
-  const [sort, setSort] = useState("Rekomendasi");
 
-  const filtered = foods
-    .filter((food) => {
-      const matchSearch = `${food.name} ${food.store}`.toLowerCase().includes(search.toLowerCase());
-      const matchCategory = category === "Semua" || food.category === category;
+  const filteredFoods = useMemo(() => {
+    return foods.filter((food) => {
+      const matchSearch =
+        `${food.name} ${food.store}`
+          .toLowerCase()
+          .includes(search.toLowerCase());
+
+      const matchCategory =
+        category === "Semua" || food.category === category;
+
       return matchSearch && matchCategory;
-    })
-    .sort((a, b) => {
-      if (sort === "Nama A-Z") return a.name.localeCompare(b.name);
-      if (sort === "Rating tertinggi") return Number(b.rating) - Number(a.rating);
-      return 0;
     });
+  }, [search, category]);
 
   return (
-    <main className="min-h-screen bg-[#f5f7f4] text-[#252525]">
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-white px-5 py-4 sm:px-8">
-        <Link href="/" className="text-2xl font-extrabold text-[#16834a]">
-          Yum<span className="text-[#ff914d]">Rush.</span>
-        </Link>
-        <div className="flex gap-2">
-          <Link href="/login" className="rounded-full border px-4 py-2 text-xs font-semibold">Masuk</Link>
-          <Link href="/register" className="rounded-full bg-[#16834a] px-4 py-2 text-xs font-bold text-white">Daftar</Link>
-        </div>
-      </header>
+    <main className="min-h-screen bg-white pb-28 text-[#252525]">
+      <div className="mx-auto min-h-screen max-w-[1200px]">
+        <header className="px-5 pt-5 sm:px-8">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h1 className="text-[27px] font-extrabold tracking-tight">
+                Jelajahi
+              </h1>
+              <p className="mt-2 max-w-[260px] text-base leading-6 text-[#858585]">
+                Temukan makanan di Bandar Lampung
+              </p>
+            </div>
 
-      <div className="mx-auto max-w-[1500px] px-4 py-7 sm:px-8 lg:px-10">
-        <Link href="/" className="text-xs font-semibold text-[#16834a]">← Kembali ke Beranda</Link>
+            <Link href="/" className="flex items-center gap-1 pt-3">
+              <span className="text-3xl font-black text-[#145c38]">🛒</span>
+              <span className="text-xl font-extrabold text-[#145c38]">
+                yum<span className="text-[#ff914d]">rush</span>
+              </span>
+            </Link>
+          </div>
 
-        <div className="mt-5">
-          <p className="text-xs font-bold tracking-widest text-[#ff914d]">TEMUKAN MAKANAN FAVORITMU</p>
-          <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">Jelajahi Makanan</h1>
-          <p className="mt-2 text-sm text-gray-500">Cari makanan berkualitas dengan harga spesial di sekitarmu.</p>
-        </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              className="rounded-2xl bg-[#edf4ee] px-4 py-3 text-sm font-bold text-[#28563c]"
+            >
+              Restoran Terdekat
+            </button>
 
-        <div className="mt-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama makanan atau toko..."
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#16834a]"
-          />
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-            className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
-          >
-            <option>Rekomendasi</option>
-            <option>Nama A-Z</option>
-            <option>Rating tertinggi</option>
-          </select>
-        </div>
+            <Link
+              href="/cart"
+              className="rounded-2xl bg-[#edf4ee] px-5 py-3 text-sm font-bold text-[#28563c]"
+            >
+              Keranjang
+            </Link>
+          </div>
 
-        <section className="mt-6">
-          <h2 className="text-sm font-bold">Kategori</h2>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-4">
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Cari restoran atau menu..."
+              className="h-14 w-full rounded-2xl border border-[#e5e5e5] bg-white px-5 text-base outline-none placeholder:text-[#aaa] focus:border-[#145c38]"
+            />
+          </div>
+
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
             {categories.map((item) => (
               <button
                 key={item}
+                type="button"
                 onClick={() => setCategory(item)}
-                className={`rounded-full border px-5 py-2.5 text-xs font-semibold ${
+                className={`shrink-0 rounded-full px-5 py-3 text-sm font-bold ${
                   category === item
-                    ? "border-[#145c38] bg-[#145c38] text-white"
-                    : "border-gray-200 bg-white text-gray-600"
+                    ? "bg-[#145c38] text-white"
+                    : "bg-[#f3f5f1] text-[#747b75]"
                 }`}
               >
                 {item}
               </button>
             ))}
           </div>
+        </header>
+
+        <section className="mt-7 px-5 sm:px-8">
+          <h2 className="text-base font-extrabold">
+            Restoran &amp; Bakery
+          </h2>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5">
+            <Link
+              href="/detail"
+              className="overflow-hidden rounded-[22px] bg-[#f3f6f1]"
+            >
+              <div className="flex aspect-[1.35/1] items-center justify-center bg-[#e9eee7] text-sm font-semibold text-[#506254]">
+                Foto tidak tersedia
+              </div>
+              <div className="p-4">
+                <h3 className="font-extrabold">Kopi Halaman</h3>
+                <p className="mt-1 text-sm text-[#858585]">
+                  Cafe · Kedaton
+                </p>
+                <p className="mt-1 text-sm font-bold text-[#145c38]">
+                  <span className="text-[#a94b24]">★</span> 5,0
+                  <span className="font-normal text-[#858585]">
+                    {" "} (1 ulasan)
+                  </span>
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/detail"
+              className="overflow-hidden rounded-[22px] bg-[#f3f6f1]"
+            >
+              <div className="flex aspect-[1.35/1] items-center justify-center bg-[#e9eee7] text-sm font-semibold text-[#506254]">
+                Foto tidak tersedia
+              </div>
+              <div className="p-4">
+                <h3 className="font-extrabold">Roti Pagi</h3>
+                <p className="mt-1 text-sm text-[#858585]">
+                  Bakery · Teluk Betung
+                </p>
+                <p className="mt-1 text-sm font-bold text-[#145c38]">
+                  <span className="text-[#a94b24]">★</span> 4,5
+                  <span className="font-normal text-[#858585]">
+                    {" "} (2 ulasan)
+                  </span>
+                </p>
+              </div>
+            </Link>
+          </div>
         </section>
 
-        <section className="mt-8">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-extrabold">Semua Penawaran</h2>
-            <p className="text-xs text-gray-500">{filtered.length} makanan ditemukan</p>
-          </div>
+        <section className="mt-7 px-5 sm:px-8">
+          <h2 className="text-base font-extrabold">
+            Menu di Bandar Lampung
+          </h2>
+          <p className="mt-2 text-sm text-[#858585]">
+            34 produk di katalog
+          </p>
+          <p className="mt-1 text-sm text-[#858585]">
+            Katalog demo · stok dan jadwal simulasi.
+          </p>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-            {filtered.map((food) => (
-              <article key={food.name} className="min-w-0 overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:-translate-y-1 hover:shadow-md">
-                <div className="relative aspect-[4/3] bg-gray-100 bg-cover bg-center" style={{ backgroundImage: `url("${food.image}")` }}>
-                  <span className="absolute left-2 top-2 rounded-md bg-[#ff914d] px-2 py-1 text-[10px] font-bold text-white">Promo</span>
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {filteredFoods.map((food) => (
+              <Link
+                key={food.name}
+                href="/detail"
+                className="min-w-0 overflow-hidden rounded-[22px] bg-[#f5f6f2]"
+              >
+                <div className="aspect-square overflow-hidden bg-[#edf0e9]">
+                  <img
+                    src={food.image}
+                    alt={food.name}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
                 <div className="p-3">
-                  <p className="truncate text-sm font-bold">{food.name}</p>
-                  <p className="mt-1 truncate text-xs text-gray-500">{food.store} · ⭐ {food.rating}</p>
-                  <p className="mt-3 text-sm font-extrabold text-[#16834a]">{food.price}</p>
-                  <p className="text-[10px] text-gray-400 line-through">{food.old}</p>
-                  <button
-                    onClick={() => alert("Detail makanan akan dibuat pada halaman berikutnya.")}
-                    className="mt-3 w-full rounded-lg bg-[#145c38] py-2.5 text-xs font-bold text-white hover:bg-[#16834a]"
-                  >
-                    Lihat Detail
-                  </button>
+                  <h3 className="truncate text-sm font-bold">
+                    {food.name}
+                  </h3>
+                  <p className="mt-1 truncate text-xs text-[#858585]">
+                    {food.store}
+                  </p>
+                  <p className="mt-2 text-sm font-extrabold text-[#145c38]">
+                    {food.price}
+                  </p>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
 
-          {filtered.length === 0 && (
-            <div className="rounded-xl bg-white py-14 text-center text-sm text-gray-500">
-              Makanan tidak ditemukan. Coba kata kunci lain.
-            </div>
+          {filteredFoods.length === 0 && (
+            <p className="py-10 text-center text-sm text-[#858585]">
+              Menu tidak ditemukan.
+            </p>
           )}
         </section>
       </div>
+
+      <BottomNav />
     </main>
   );
 }
