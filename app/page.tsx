@@ -195,14 +195,25 @@ export default function Home() {
               <h2 className="text-lg font-extrabold text-[#194d32]">Dampak Baikmu</h2>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div className="flex items-center gap-3 rounded-[18px] bg-[#edf5ef] p-4 sm:p-5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl text-[#16834a]">♧</div>
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#16834a]">
+                    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 4c-8 0-14 3-14 10a6 6 0 0 0 6 6c7 0 10-8 8-16Z" />
+                      <path d="M4 21c3-5 7-8 12-11" />
+                    </svg>
+                  </div>
                   <div>
                     <p className="text-xl font-extrabold text-[#194d32]">244</p>
                     <p className="text-[11px] font-semibold text-[#526458] sm:text-xs">Porsi terselamatkan</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 rounded-[18px] bg-[#edf5ef] p-4 sm:p-5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl text-[#16834a]">♧</div>
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#16834a]">
+                    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 9h18v11H3z" />
+                      <path d="M3 9l2-5h14l2 5M8 14h8" />
+                      <path d="M7 4v5m10-5v5" />
+                    </svg>
+                  </div>
                   <div>
                     <p className="text-xl font-extrabold text-[#194d32]">Rp427.720</p>
                     <p className="text-[11px] font-semibold text-[#526458] sm:text-xs">Uang yang dihemat</p>
