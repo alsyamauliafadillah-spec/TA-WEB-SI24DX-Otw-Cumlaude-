@@ -55,19 +55,17 @@ const termsSections = [
   },
 ];
 
-type PolicyModalType = "terms" | "privacy" | null;
-
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
-  const [activeModal, setActiveModal] = useState<PolicyModalType>(null);
+  const [showTerms, setShowTerms] = useState(false);
 
   useEffect(() => {
-    if (!activeModal) return;
+    if (!showTerms) return;
 
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        setActiveModal(null);
+        setShowTerms(false);
       }
     }
 
@@ -78,7 +76,7 @@ export default function RegisterPage() {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [activeModal]);
+  }, [showTerms]);
 
   function handleRegister(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -236,18 +234,10 @@ export default function RegisterPage() {
                   Saya menyetujui{" "}
                   <button
                     type="button"
-                    onClick={() => setActiveModal("terms")}
+                    onClick={() => setShowTerms(true)}
                     className="font-semibold text-[#ffad78] underline underline-offset-2 hover:text-white"
                   >
                     Syarat dan Ketentuan
-                  </button>{" "}
-                  serta{" "}
-                  <button
-                    type="button"
-                    onClick={() => setActiveModal("privacy")}
-                    className="font-semibold text-[#ffad78] underline underline-offset-2 hover:text-white"
-                  >
-                    Kebijakan Privasi
                   </button>{" "}
                   YumRush.
                 </span>
@@ -283,13 +273,13 @@ export default function RegisterPage() {
         </section>
       </div>
 
-      {activeModal && (
+      {showTerms && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={() => setActiveModal(null)}
+          onClick={() => setShowTerms(false)}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="policy-modal-title"
+          aria-labelledby="terms-modal-title"
         >
           <div
             className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
@@ -298,7 +288,7 @@ export default function RegisterPage() {
             <div className="flex items-center gap-4 border-b border-gray-200 px-6 py-5 sm:px-8">
               <button
                 type="button"
-                onClick={() => setActiveModal(null)}
+                onClick={() => setShowTerms(false)}
                 aria-label="Kembali"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 text-[#145c38] transition hover:bg-[#f1f7f1]"
               >
@@ -318,55 +308,45 @@ export default function RegisterPage() {
               </button>
 
               <h2
-                id="policy-modal-title"
+                id="terms-modal-title"
                 className="text-xl font-extrabold text-[#145c38] sm:text-2xl"
               >
-                {activeModal === "terms"
-                  ? "Terms & Conditions"
-                  : "Privacy Policy"}
+                Terms & Conditions
               </h2>
             </div>
 
             <div className="overflow-y-auto px-6 py-6 sm:px-8">
-              {activeModal === "terms" ? (
-                <>
-                  <p className="mb-6 text-sm leading-relaxed text-gray-600">
-                    These terms apply to everyone who creates an account,
-                    places an order, or otherwise uses Yumrush and its food
-                    rescue marketplace services.
-                  </p>
+              <p className="mb-6 text-sm leading-relaxed text-gray-600">
+                These terms apply to everyone who creates an account, places
+                an order, or otherwise uses Yumrush and its food rescue
+                marketplace services.
+              </p>
 
-                  <div className="divide-y divide-gray-200 border-t border-gray-200">
-                    {termsSections.map((section) => (
-                      <div
-                        key={section.number}
-                        className="flex items-start gap-4 py-5"
-                      >
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fff3eb] text-xs font-bold text-[#ff914d]">
-                          {section.number}
-                        </span>
+              <div className="divide-y divide-gray-200 border-t border-gray-200">
+                {termsSections.map((section) => (
+                  <div
+                    key={section.number}
+                    className="flex items-start gap-4 py-5"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fff3eb] text-xs font-bold text-[#ff914d]">
+                      {section.number}
+                    </span>
 
-                        <div>
-                          <h3 className="text-sm font-bold text-[#145c38] sm:text-base">
-                            {section.title}
-                          </h3>
-                          <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
-                            {section.content}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
+                    <div>
+                      <h3 className="text-sm font-bold text-[#145c38] sm:text-base">
+                        {section.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+                        {section.content}
+                      </p>
+                    </div>
                   </div>
+                ))}
+              </div>
 
-                  <p className="mt-6 border-t border-gray-200 pt-6 text-center text-xs text-gray-500">
-                    Last updated: November 2026
-                  </p>
-                </>
-              ) : (
-                <div className="py-6 text-sm leading-relaxed text-gray-600">
-                  Isi lengkap Privacy Policy belum tersedia.
-                </div>
-              )}
+              <p className="mt-6 border-t border-gray-200 pt-6 text-center text-xs text-gray-500">
+                Last updated: November 2026
+              </p>
             </div>
           </div>
         </div>
