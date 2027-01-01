@@ -225,7 +225,7 @@ export default function Home() {
             <section className="mt-7">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-extrabold text-[#194d32]">Jelajahi Kategori</h2>
-                <Link href="/explore" className="text-xs font-bold text-[#ff8735]">Lihat Semua</Link>
+                <Link href="/explore" className="text-xs font-bold text-[#164c32]">Lihat Semua</Link>
               </div>
               <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
                 {categories.map((category, index) => (
@@ -248,7 +248,7 @@ export default function Home() {
                   <h2 className="text-lg font-extrabold text-[#194d32]">Makanan Terdekat</h2>
                   <p className="mt-1 text-xs text-[#858b85]">Penawaran dari usaha kuliner lokal</p>
                 </div>
-                <Link href="/explore" className="text-xs font-bold text-[#ff8735]">Lihat Semua</Link>
+                <Link href="/explore" className="text-xs font-bold text-[#164c32]">Lihat Semua</Link>
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
