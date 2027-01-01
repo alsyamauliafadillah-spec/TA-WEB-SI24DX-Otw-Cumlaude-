@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -270,39 +271,6 @@ export default function Home() {
                 ))}
               </div>
             </section>
-
-            <Link
-              href="/explore"
-              className="mt-6 flex h-12 w-full items-center justify-between rounded-xl bg-[#edf5ef] px-4 text-[#194d32] transition-colors hover:bg-[#e3eee5]"
-            >
-              <span className="flex items-center gap-3 text-sm font-semibold">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                  <circle cx="12" cy="10" r="2.5" />
-                </svg>
-                Restoran Terdekat
-              </span>
-
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="m9 18 6-6-6-6" />
-              </svg>
-            </Link>
           </div>
         </div>
       </div>
