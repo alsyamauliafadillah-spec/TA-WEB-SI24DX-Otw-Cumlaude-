@@ -157,7 +157,7 @@ export default function Home() {
 
             <section className="relative flex min-h-[245px] overflow-hidden rounded-[22px] bg-[#164c32] sm:min-h-[265px]">
               <img
-                src="/assets/rescue/croissant.webp"
+                src="/assets/rescue/yumrush-food-rescue-banner.jpg"
                 alt="Food Rescue"
                 className="absolute right-0 top-0 h-full w-[52%] object-cover"
               />
