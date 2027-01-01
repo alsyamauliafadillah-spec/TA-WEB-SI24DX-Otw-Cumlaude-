@@ -116,8 +116,11 @@ export default function Home() {
 
           <div className="mt-auto rounded-2xl bg-[#edf5ef] p-4">
             <p className="text-sm font-extrabold leading-snug text-[#194d32]">Ayo Jadi Partner Yumrush!</p>
-            <Link href="/register" className="mt-3 inline-flex text-xs font-bold text-[#16834a]">
-              Gabung Sekarang →
+            <Link
+              href="/register"
+              className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-[#164c32] px-4 py-2.5 text-xs font-bold text-white"
+            >
+              Gabung Sekarang
             </Link>
           </div>
         </aside>
