@@ -1,16 +1,90 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+
+const termsSections = [
+  {
+    number: "01",
+    title: "Introduction",
+    content:
+      "Yumrush is a food surplus marketplace serving Bandar Lampung, Indonesia. We connect users with participating restaurants, cafés, bakeries, and other food businesses offering surplus food at reduced prices. By using Yumrush, you agree to these terms.",
+  },
+  {
+    number: "02",
+    title: "Account Registration",
+    content:
+      "You must provide accurate and current information when creating an account. You are responsible for keeping your password secure and for activity under your account. Please contact Yumrush promptly if you believe your account has been accessed without permission.",
+  },
+  {
+    number: "03",
+    title: "Ordering & Payment",
+    content:
+      "Product availability, contents, pickup times, and prices are set by participating businesses and may change until an order is confirmed. You agree to pay the total shown at checkout using an available payment method. Any applicable taxes or service fees will be shown before confirmation.",
+  },
+  {
+    number: "04",
+    title: "Food Safety & Quality",
+    content:
+      "Partner businesses are responsible for preparing, storing, describing, and packaging food in line with applicable Indonesian food-safety requirements. Because surplus offers may vary, images and expected contents are illustrative. Tell the business about allergies before ordering and do not consume food that appears unsafe.",
+  },
+  {
+    number: "05",
+    title: "Pick Up & Delivery",
+    content:
+      "Arrive at the stated Pick Up location before the deadline and show your confirmation. Where Delivery is offered, confirm the recipient, destination and route-based fee at checkout.",
+  },
+  {
+    number: "06",
+    title: "Cancellation & Refund",
+    content:
+      "Cancellation options depend on the order status and are shown in the app. Refunds may be considered when an order is cancelled by the business, unavailable at pickup, materially different from its description, or unsafe. Approved refunds are returned through the original payment method and processing times may vary.",
+  },
+  {
+    number: "07",
+    title: "User Responsibilities",
+    content:
+      "Use Yumrush lawfully and respectfully. Do not misuse offers, submit false claims, resell purchases commercially without permission, interfere with the service, or treat partner staff or couriers abusively. Repeated no-shows or harmful activity may lead to account restrictions.",
+  },
+  {
+    number: "08",
+    title: "Privacy Policy",
+    content:
+      "We use account, order, payment-reference, location, and support information to operate Yumrush, process transactions, prevent fraud, and improve the service. Information is shared only with relevant partners and service providers when needed to fulfil an order or meet legal obligations. See the Yumrush Privacy Policy for full details and user rights.",
+  },
+];
+
+type PolicyModalType = "terms" | "privacy" | null;
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [activeModal, setActiveModal] = useState<PolicyModalType>(null);
+
+  useEffect(() => {
+    if (!activeModal) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setActiveModal(null);
+      }
+    }
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activeModal]);
 
   function handleRegister(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setMessage("Pendaftaran berhasil disimulasikan. Akun akan dihubungkan nanti.");
+    setMessage(
+      "Pendaftaran berhasil disimulasikan. Akun akan dihubungkan nanti."
+    );
   }
 
   return (
@@ -36,8 +110,8 @@ export default function RegisterPage() {
               Be part of something good.
             </h1>
             <p className="mt-5 text-base leading-relaxed text-gray-500">
-              Bergabung dengan YumRush dan nikmati makanan berkualitas dengan harga lebih hemat
-              sambil mengurangi food waste.
+              Bergabung dengan YumRush dan nikmati makanan berkualitas dengan
+              harga lebih hemat sambil mengurangi food waste.
             </p>
           </div>
 
@@ -79,7 +153,10 @@ export default function RegisterPage() {
 
             <form onSubmit={handleRegister} className="mt-8 space-y-4">
               <div>
-                <label htmlFor="name" className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="name"
+                  className="mb-2 block text-sm font-semibold"
+                >
                   Full Name
                 </label>
                 <input
@@ -92,7 +169,10 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="email" className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="email"
+                  className="mb-2 block text-sm font-semibold"
+                >
                   Email Address
                 </label>
                 <input
@@ -105,7 +185,10 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="phone" className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="phone"
+                  className="mb-2 block text-sm font-semibold"
+                >
                   Phone Number
                 </label>
                 <input
@@ -118,7 +201,10 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="password" className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="password"
+                  className="mb-2 block text-sm font-semibold"
+                >
                   Password
                 </label>
                 <div className="flex items-center rounded-xl bg-white pr-4 focus-within:ring-2 focus-within:ring-[#ff914d]">
@@ -147,7 +233,23 @@ export default function RegisterPage() {
                   className="mt-0.5 shrink-0 accent-[#ff914d]"
                 />
                 <span>
-                  Saya menyetujui Syarat dan Ketentuan serta Kebijakan Privasi YumRush.
+                  Saya menyetujui{" "}
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal("terms")}
+                    className="font-semibold text-[#ffad78] underline underline-offset-2 hover:text-white"
+                  >
+                    Syarat dan Ketentuan
+                  </button>{" "}
+                  serta{" "}
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal("privacy")}
+                    className="font-semibold text-[#ffad78] underline underline-offset-2 hover:text-white"
+                  >
+                    Kebijakan Privasi
+                  </button>{" "}
+                  YumRush.
                 </span>
               </label>
 
@@ -159,7 +261,10 @@ export default function RegisterPage() {
               </button>
 
               {message && (
-                <p role="status" className="rounded-xl bg-white/10 p-3 text-sm text-white">
+                <p
+                  role="status"
+                  className="rounded-xl bg-white/10 p-3 text-sm text-white"
+                >
                   {message}
                 </p>
               )}
@@ -167,13 +272,105 @@ export default function RegisterPage() {
 
             <p className="mt-7 text-center text-sm text-white/75">
               Already have an account?{" "}
-              <Link className="font-bold text-[#ffad78] hover:underline" href="/login">
+              <Link
+                className="font-bold text-[#ffad78] hover:underline"
+                href="/login"
+              >
                 Sign In
               </Link>
             </p>
           </div>
         </section>
       </div>
+
+      {activeModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setActiveModal(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="policy-modal-title"
+        >
+          <div
+            className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-4 border-b border-gray-200 px-6 py-5 sm:px-8">
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                aria-label="Kembali"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 text-[#145c38] transition hover:bg-[#f1f7f1]"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                >
+                  <path d="M19 12H5" />
+                  <path d="m12 19-7-7 7-7" />
+                </svg>
+              </button>
+
+              <h2
+                id="policy-modal-title"
+                className="text-xl font-extrabold text-[#145c38] sm:text-2xl"
+              >
+                {activeModal === "terms"
+                  ? "Terms & Conditions"
+                  : "Privacy Policy"}
+              </h2>
+            </div>
+
+            <div className="overflow-y-auto px-6 py-6 sm:px-8">
+              {activeModal === "terms" ? (
+                <>
+                  <p className="mb-6 text-sm leading-relaxed text-gray-600">
+                    These terms apply to everyone who creates an account,
+                    places an order, or otherwise uses Yumrush and its food
+                    rescue marketplace services.
+                  </p>
+
+                  <div className="divide-y divide-gray-200 border-t border-gray-200">
+                    {termsSections.map((section) => (
+                      <div
+                        key={section.number}
+                        className="flex items-start gap-4 py-5"
+                      >
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fff3eb] text-xs font-bold text-[#ff914d]">
+                          {section.number}
+                        </span>
+
+                        <div>
+                          <h3 className="text-sm font-bold text-[#145c38] sm:text-base">
+                            {section.title}
+                          </h3>
+                          <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+                            {section.content}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="mt-6 border-t border-gray-200 pt-6 text-center text-xs text-gray-500">
+                    Last updated: November 2026
+                  </p>
+                </>
+              ) : (
+                <div className="py-6 text-sm leading-relaxed text-gray-600">
+                  Isi lengkap Privacy Policy belum tersedia.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
