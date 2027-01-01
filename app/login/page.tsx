@@ -1,19 +1,116 @@
 "use client";
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+
+type Account = {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  role: string;
+};
 
 export default function LoginPage() {
+  const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [message, setMessage] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [savedAccount, setSavedAccount] = useState<Account | null>(null);
+
+  useEffect(() => {
+    try {
+      const rememberedEmail = localStorage.getItem(
+        "yumrush_remembered_account"
+      );
+
+      const accounts: Account[] = JSON.parse(
+        localStorage.getItem("yumrush_accounts") || "[]"
+      );
+
+      if (rememberedEmail) {
+        const account = accounts.find(
+          (item) => item.email === rememberedEmail
+        );
+
+        if (account) {
+          setSavedAccount(account);
+          setEmail(account.email);
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search);
+
+      if (params.get("registered") === "1") {
+        setMessage("Akun berhasil dibuat. Silakan Sign In.");
+      }
+    } catch {
+      setMessage("Terjadi kesalahan saat membaca data akun.");
+    }
+  }, []);
 
   function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setMessage(
-      "Login berhasil disimulasikan. Fitur autentikasi akan dihubungkan nanti."
-    );
+    setMessage("");
+
+    try {
+      const accounts: Account[] = JSON.parse(
+        localStorage.getItem("yumrush_accounts") || "[]"
+      );
+
+      const normalizedEmail = email.trim().toLowerCase();
+
+      const account = accounts.find(
+        (item) =>
+          item.email.toLowerCase() === normalizedEmail &&
+          item.password === password
+      );
+
+      if (!account) {
+        setMessage("Email atau password tidak sesuai.");
+        return;
+      }
+
+      if (remember) {
+        localStorage.setItem(
+          "yumrush_remembered_account",
+          account.email
+        );
+      } else {
+        localStorage.removeItem("yumrush_remembered_account");
+      }
+
+      localStorage.setItem(
+        "yumrush_current_user",
+        JSON.stringify({
+          name: account.name,
+          email: account.email,
+          phone: account.phone,
+          role: account.role,
+        })
+      );
+
+      if (account.role === "admin") {
+        router.push("/admin");
+      } else if (account.role === "seller") {
+        router.push("/seller");
+      } else {
+        router.push("/");
+      }
+    } catch {
+      setMessage("Login gagal. Silakan coba kembali.");
+    }
+  }
+
+  function handleContinue() {
+    if (!savedAccount) return;
+
+    setEmail(savedAccount.email);
+    setMessage("Masukkan password untuk melanjutkan.");
   }
 
   return (
@@ -80,6 +177,24 @@ export default function LoginPage() {
               Sign in untuk menemukan makanan enak dengan harga lebih hemat.
             </p>
 
+            {savedAccount && (
+              <button
+                type="button"
+                onClick={handleContinue}
+                className="mt-6 w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-left transition hover:bg-white/20"
+              >
+                <span className="block text-xs text-white/60">
+                  Continue with your saved account
+                </span>
+                <span className="mt-1 block text-sm font-bold">
+                  {savedAccount.name}
+                </span>
+                <span className="block text-xs text-white/70">
+                  {savedAccount.email}
+                </span>
+              </button>
+            )}
+
             <form onSubmit={handleLogin} className="mt-9 space-y-5">
               <div>
                 <label htmlFor="email" className="mb-2 block text-sm font-semibold">
@@ -89,6 +204,8 @@ export default function LoginPage() {
                   id="email"
                   type="email"
                   required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@email.com"
                   className="w-full rounded-xl bg-white px-4 py-3.5 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#ff914d]"
                 />
@@ -103,6 +220,8 @@ export default function LoginPage() {
                     id="password"
                     type={showPassword ? "text" : "password"}
                     required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
                     className="w-full rounded-xl bg-transparent px-4 py-3.5 text-sm text-gray-800 outline-none"
                   />
@@ -126,6 +245,7 @@ export default function LoginPage() {
                   />
                   Remember this account
                 </label>
+
                 <button
                   type="button"
                   onClick={() =>

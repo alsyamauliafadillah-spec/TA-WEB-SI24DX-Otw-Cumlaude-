@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -56,6 +57,7 @@ const termsSections = [
 ];
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [showTerms, setShowTerms] = useState(false);
@@ -80,9 +82,46 @@ export default function RegisterPage() {
 
   function handleRegister(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setMessage(
-      "Pendaftaran berhasil disimulasikan. Akun akan dihubungkan nanti."
-    );
+    setMessage("");
+
+    const formData = new FormData(e.currentTarget);
+
+    const name = String(formData.get("name") || "").trim();
+    const email = String(formData.get("email") || "").trim().toLowerCase();
+    const phone = String(formData.get("phone") || "").trim();
+    const password = String(formData.get("password") || "");
+
+    try {
+      const savedAccounts = JSON.parse(
+        localStorage.getItem("yumrush_accounts") || "[]"
+      );
+
+      const existingAccount = savedAccounts.find(
+        (account: { email: string }) => account.email === email
+      );
+
+      if (existingAccount) {
+        setMessage("Email sudah terdaftar. Silakan Sign In.");
+        return;
+      }
+
+      const newAccount = {
+        name,
+        email,
+        phone,
+        password,
+        role: "customer",
+      };
+
+      localStorage.setItem(
+        "yumrush_accounts",
+        JSON.stringify([...savedAccounts, newAccount])
+      );
+
+      router.push("/login?registered=1");
+    } catch {
+      setMessage("Pendaftaran gagal. Silakan coba kembali.");
+    }
   }
 
   return (
@@ -159,6 +198,7 @@ export default function RegisterPage() {
                 </label>
                 <input
                   id="name"
+                  name="name"
                   type="text"
                   required
                   placeholder="Masukkan nama lengkap"
@@ -175,6 +215,7 @@ export default function RegisterPage() {
                 </label>
                 <input
                   id="email"
+                  name="email"
                   type="email"
                   required
                   placeholder="name@email.com"
@@ -191,6 +232,7 @@ export default function RegisterPage() {
                 </label>
                 <input
                   id="phone"
+                  name="phone"
                   type="tel"
                   required
                   placeholder="08xxxxxxxxxx"
@@ -208,6 +250,7 @@ export default function RegisterPage() {
                 <div className="flex items-center rounded-xl bg-white pr-4 focus-within:ring-2 focus-within:ring-[#ff914d]">
                   <input
                     id="password"
+                    name="password"
                     type={showPassword ? "text" : "password"}
                     required
                     minLength={8}
