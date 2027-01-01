@@ -43,7 +43,13 @@ export default function RegisterPage() {
 
           <div className="relative flex items-center justify-center">
             <div className="absolute h-64 w-64 rounded-full bg-[#e4f2e5]" />
-            <div className="relative z-10 h-[260px] w-full max-w-[420px]" />
+            <Image
+              src="/yumrush-food-bag.png"
+              alt="Tas belanja berisi makanan"
+              width={520}
+              height={420}
+              className="relative z-10 h-auto w-full max-w-[420px] object-contain"
+            />
           </div>
 
           <p className="text-xs text-gray-400">
