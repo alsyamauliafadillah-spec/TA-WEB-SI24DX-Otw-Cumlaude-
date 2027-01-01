@@ -233,7 +233,7 @@ export default function Home() {
                     key={category}
                     href="/explore"
                     className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${
-                      index === 0 ? "bg-[#16834a] text-white" : "border border-[#e8ece8] bg-white text-[#687168]"
+                      index === 0 ? "bg-[#164c32] text-white" : "border border-[#e8ece8] bg-white text-[#687168]"
                     }`}
                   >
                     {category}
