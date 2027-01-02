@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 type CartItem = {
   id: string;
@@ -14,6 +14,9 @@ type CartItem = {
   image?: string;
 };
 
+type OrderMethod = "pickup" | "delivery";
+type PaymentMethod = "cod" | "qris";
+
 const formatRupiah = (value: number) =>
   new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -21,7 +24,7 @@ const formatRupiah = (value: number) =>
     maximumFractionDigits: 0,
   }).format(value);
 
-// Pola QR ilustrasi untuk tampilan prototype, bukan QR pembayaran asli.
+// QR ilustrasi prototype, bukan kode pembayaran asli.
 const qrPattern = Array.from({ length: 29 }, (_, row) =>
   Array.from({ length: 29 }, (_, col) => {
     const inFinder = (startRow: number, startCol: number) => {
@@ -51,12 +54,15 @@ const qrPattern = Array.from({ length: 29 }, (_, row) =>
   })
 );
 
-export default function CheckoutPage() {
+function CheckoutContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const selectedProduct = searchParams.get("product");
 
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [orderMethod, setOrderMethod] = useState<"pickup" | "delivery">("pickup");
-  const [payment, setPayment] = useState<"cod" | "qris">("cod");
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [orderMethod, setOrderMethod] = useState<OrderMethod>("pickup");
+  const [payment, setPayment] = useState<PaymentMethod>("cod");
   const [address, setAddress] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -65,17 +71,34 @@ export default function CheckoutPage() {
       const savedCart = localStorage.getItem("yumrush-cart");
 
       if (savedCart) {
-        const parsed = JSON.parse(savedCart);
-        setItems(Array.isArray(parsed) ? parsed : []);
+        const parsed: unknown = JSON.parse(savedCart);
+
+        if (Array.isArray(parsed)) {
+          const validItems = parsed.filter(
+            (item): item is CartItem =>
+              item &&
+              typeof item.id === "string" &&
+              typeof item.name === "string" &&
+              typeof item.price === "number" &&
+              typeof item.quantity === "number"
+          );
+
+          setCart(validItems);
+        }
       }
     } catch {
-      setItems([]);
+      setCart([]);
     }
+
+    setLoaded(true);
   }, []);
 
+  const items = selectedProduct
+    ? cart.filter((item) => item.id === selectedProduct)
+    : cart;
+
   const subtotal = items.reduce(
-    (sum, item) =>
-      sum + Number(item.price || 0) * Number(item.quantity || 0),
+    (sum, item) => sum + item.price * item.quantity,
     0
   );
 
@@ -85,6 +108,8 @@ export default function CheckoutPage() {
   const total = subtotal - discount + serviceFee + deliveryFee;
 
   const handleOrder = () => {
+    if (loading) return;
+
     if (items.length === 0) {
       alert("Keranjang kamu masih kosong.");
       return;
@@ -113,8 +138,13 @@ export default function CheckoutPage() {
     };
 
     try {
+      const remainingCart = cart.filter(
+        (item) => !items.some((orderedItem) => orderedItem.id === item.id)
+      );
+
       localStorage.setItem("yumrush-last-order", JSON.stringify(order));
-      localStorage.removeItem("yumrush-cart");
+      localStorage.setItem("yumrush-cart", JSON.stringify(remainingCart));
+
       router.push("/checkout/success");
     } catch {
       alert("Pesanan belum berhasil disimpan. Silakan coba lagi.");
@@ -122,10 +152,19 @@ export default function CheckoutPage() {
     }
   };
 
+  if (!loaded) {
+    return (
+      <main className="min-h-screen bg-[#fffaf5] p-6 text-[#30251f]">
+        Memuat checkout...
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-[#fffaf5] px-4 py-8 text-[#30251f]">
       <div className="mx-auto max-w-5xl">
         <button
+          type="button"
           onClick={() => router.back()}
           className="mb-6 text-sm font-semibold text-[#a65d35] hover:underline"
         >
@@ -140,13 +179,21 @@ export default function CheckoutPage() {
         {items.length === 0 ? (
           <section className="rounded-2xl bg-white p-8 text-center shadow-sm">
             <div className="mb-3 text-5xl">🛒</div>
-            <h2 className="text-lg font-bold">Keranjang masih kosong</h2>
+
+            <h2 className="text-lg font-bold">
+              {selectedProduct
+                ? "Paket tidak ditemukan"
+                : "Keranjang masih kosong"}
+            </h2>
+
             <p className="mb-5 mt-2 text-sm text-gray-500">
               Yuk, pilih menu favorit kamu terlebih dahulu.
             </p>
+
             <button
+              type="button"
               onClick={() => router.push("/explore")}
-              className="rounded-xl bg-[#a65d35] px-6 py-3 font-semibold text-white"
+              className="rounded-xl bg-[#a65d35] px-6 py-3 font-semibold text-white transition hover:bg-[#8c4b2b]"
             >
               Cari Menu
             </button>
@@ -154,7 +201,6 @@ export default function CheckoutPage() {
         ) : (
           <div className="grid gap-6 md:grid-cols-[1.4fr_0.9fr]">
             <div className="space-y-6">
-              {/* Ringkasan pesanan */}
               <section className="rounded-2xl bg-white p-5 shadow-sm">
                 <h2 className="mb-4 text-lg font-bold">
                   Ringkasan Pesanan
@@ -166,20 +212,21 @@ export default function CheckoutPage() {
                       key={`${item.id}-${index}`}
                       className="flex items-center justify-between gap-4 border-b border-gray-100 pb-4 last:border-0 last:pb-0"
                     >
-                      <div className="flex items-center gap-3">
-                        {item.image ? (
+                      <div className="flex min-w-0 items-center gap-3">
+                        {item.image?.startsWith("http") ||
+                        item.image?.startsWith("/") ? (
                           <img
                             src={item.image}
                             alt={item.name}
-                            className="h-16 w-16 rounded-xl object-cover"
+                            className="h-16 w-16 shrink-0 rounded-xl object-cover"
                           />
                         ) : (
-                          <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#fff1e7] text-2xl">
-                            🍽️
+                          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#fff1e7] text-2xl">
+                            {item.image || "🍽️"}
                           </div>
                         )}
 
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-semibold">{item.name}</p>
                           <p className="text-sm text-gray-500">
                             {item.quantity} item
@@ -200,7 +247,6 @@ export default function CheckoutPage() {
                 </div>
               </section>
 
-              {/* Metode pesanan */}
               <section className="rounded-2xl bg-white p-5 shadow-sm">
                 <h2 className="mb-4 text-lg font-bold">
                   Metode Pesanan
@@ -252,16 +298,22 @@ export default function CheckoutPage() {
 
                 {orderMethod === "delivery" && (
                   <div className="mt-5">
-                    <label className="mb-2 block text-sm font-semibold">
+                    <label
+                      htmlFor="delivery-address"
+                      className="mb-2 block text-sm font-semibold"
+                    >
                       Alamat Pengantaran
                     </label>
+
                     <textarea
+                      id="delivery-address"
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="Masukkan alamat lengkap pengantaran..."
                       rows={3}
                       className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-[#a65d35]"
                     />
+
                     <p className="mt-2 text-xs text-gray-400">
                       Biaya pengantaran simulasi: Rp5.000
                     </p>
@@ -269,7 +321,6 @@ export default function CheckoutPage() {
                 )}
               </section>
 
-              {/* Metode pembayaran */}
               <section className="rounded-2xl bg-white p-5 shadow-sm">
                 <h2 className="mb-4 text-lg font-bold">
                   Metode Pembayaran
@@ -279,7 +330,7 @@ export default function CheckoutPage() {
                   <button
                     type="button"
                     onClick={() => setPayment("cod")}
-                    className={`flex w-full items-center justify-between rounded-xl border p-4 text-left ${
+                    className={`flex w-full items-center justify-between rounded-xl border p-4 text-left transition ${
                       payment === "cod"
                         ? "border-[#a65d35] bg-[#fff3e9]"
                         : "border-gray-200"
@@ -297,7 +348,7 @@ export default function CheckoutPage() {
                   <button
                     type="button"
                     onClick={() => setPayment("qris")}
-                    className={`flex w-full items-center justify-between rounded-xl border p-4 text-left ${
+                    className={`flex w-full items-center justify-between rounded-xl border p-4 text-left transition ${
                       payment === "qris"
                         ? "border-[#a65d35] bg-[#fff3e9]"
                         : "border-gray-200"
@@ -313,7 +364,6 @@ export default function CheckoutPage() {
                   </button>
                 </div>
 
-                {/* Tampilan QRIS */}
                 {payment === "qris" && (
                   <div className="mt-5 rounded-2xl border border-[#f0dfd3] bg-[#fffaf5] p-5 text-center">
                     <div className="mb-3">
@@ -371,7 +421,6 @@ export default function CheckoutPage() {
               </section>
             </div>
 
-            {/* Rincian pembayaran */}
             <aside className="h-fit rounded-2xl bg-white p-5 shadow-sm md:sticky md:top-6">
               <h2 className="mb-5 text-lg font-bold">
                 Rincian Pembayaran
@@ -427,5 +476,19 @@ export default function CheckoutPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#fffaf5] p-6 text-[#30251f]">
+          Memuat checkout...
+        </main>
+      }
+    >
+      <CheckoutContent />
+    </Suspense>
   );
 }
