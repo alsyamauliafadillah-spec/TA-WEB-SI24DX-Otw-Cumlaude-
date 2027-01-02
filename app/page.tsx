@@ -72,19 +72,35 @@ const popularFoods = [
 const localStores = [
   {
     name: "Kopi Halaman",
+    category: "Cafe",
+    location: "Kedaton",
     image: "101.webp",
+    rating: "5,0",
+    reviews: "1 ulasan",
   },
   {
     name: "Roti Pagi",
+    category: "Bakery",
+    location: "Teluk Betung",
     image: "117.webp",
+    rating: "4,5",
+    reviews: "2 ulasan",
   },
   {
     name: "Dapur Kemiling",
+    category: "Restaurant",
+    location: "Kemiling",
     image: "121.webp",
+    rating: "5,0",
+    reviews: "1 ulasan",
   },
   {
     name: "Manis Lab Sukarame",
+    category: "Dessert",
+    location: "Sukarame",
     image: "123.webp",
+    rating: null,
+    reviews: "Belum ada ulasan",
   },
 ];
 
@@ -432,13 +448,33 @@ export default function Home() {
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     </div>
+
                     <div className="p-3 sm:p-4">
                       <h3 className="text-xs font-extrabold text-[#303830] sm:text-sm">
                         {store.name}
                       </h3>
-                      <p className="mt-2 text-[11px] font-semibold text-[#164c32]">
-                        Kunjungi Toko →
+
+                      <p className="mt-1 text-[11px] text-[#858b85]">
+                        {store.category} · {store.location}
                       </p>
+
+                      <div className="mt-3 flex items-center gap-1.5 text-xs">
+                        {store.rating ? (
+                          <>
+                            <span className="text-[#f5a623]">★</span>
+                            <span className="font-bold text-[#303830]">
+                              {store.rating}
+                            </span>
+                            <span className="text-[#858b85]">
+                              ({store.reviews})
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-[11px] text-[#858b85]">
+                            {store.reviews}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </Link>
                 ))}
