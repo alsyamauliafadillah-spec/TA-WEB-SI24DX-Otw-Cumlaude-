@@ -23,8 +23,23 @@ export default function CartPage() {
       const savedCart = localStorage.getItem("yumrush-cart");
 
       if (savedCart) {
-        const parsedCart = JSON.parse(savedCart);
-        setCart(Array.isArray(parsedCart) ? parsedCart : []);
+        const parsedCart: unknown = JSON.parse(savedCart);
+
+        if (Array.isArray(parsedCart)) {
+          const validCart = parsedCart.filter(
+            (item): item is CartItem =>
+              item &&
+              typeof item.id === "string" &&
+              typeof item.name === "string" &&
+              typeof item.store === "string" &&
+              typeof item.price === "number" &&
+              typeof item.quantity === "number" &&
+              typeof item.contents === "string" &&
+              typeof item.image === "string"
+          );
+
+          setCart(validCart);
+        }
       }
     } catch {
       setCart([]);
@@ -37,7 +52,12 @@ export default function CartPage() {
     const updatedCart = cart.filter((item) => item.id !== id);
 
     setCart(updatedCart);
-    localStorage.setItem("yumrush-cart", JSON.stringify(updatedCart));
+
+    try {
+      localStorage.setItem("yumrush-cart", JSON.stringify(updatedCart));
+    } catch {
+      // Keranjang tetap diperbarui di tampilan.
+    }
   };
 
   const formatPrice = (price: number) =>
@@ -54,7 +74,7 @@ export default function CartPage() {
   return (
     <main className="min-h-screen bg-[#f8faf7] text-[#252b25]">
       <div className="mx-auto min-h-screen w-full max-w-6xl bg-white">
-        <header className="flex items-center gap-4 border-b border-gray-100 px-5 py-5 sm:px-8">
+        <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-gray-100 bg-white px-5 py-5 sm:px-8">
           <Link
             href="/explore"
             aria-label="Kembali ke Jelajahi"
@@ -90,7 +110,7 @@ export default function CartPage() {
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                     <div className="flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#f3f6ef] text-4xl sm:h-28 sm:w-28">
-                      {item.image?.startsWith("http") ? (
+                      {item.image.startsWith("http") ? (
                         <img
                           src={item.image}
                           alt={item.name}
