@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -44,13 +44,12 @@ type CartItem = {
   image: string;
 };
 
-export default function DetailPage() {
+function DetailContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const selected = searchParams.get("product");
-  const product =
-    selected === "sushi" ? products.sushi : products.croissant;
+  const product = selected === "sushi" ? products.sushi : products.croissant;
 
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
@@ -61,71 +60,86 @@ export default function DetailPage() {
       return;
     }
 
-    const savedCart = localStorage.getItem("yumrush-cart");
-    const cart: CartItem[] = savedCart ? JSON.parse(savedCart) : [];
+    try {
+      const savedCart = localStorage.getItem("yumrush-cart");
+      const cart: CartItem[] = savedCart ? JSON.parse(savedCart) : [];
 
-    const existingItem = cart.find((item) => item.id === product.id);
-    const currentQuantity = existingItem ? existingItem.quantity : 0;
+      if (!Array.isArray(cart)) {
+        setMessage("Keranjang tidak dapat dibaca. Silakan coba lagi.");
+        return;
+      }
 
-    if (currentQuantity + quantity > product.stock) {
-      setMessage("Jumlah melebihi stok yang tersedia.");
-      return;
+      const existingItem = cart.find((item) => item.id === product.id);
+      const currentQuantity = existingItem ? existingItem.quantity : 0;
+
+      if (currentQuantity + quantity > product.stock) {
+        setMessage("Jumlah melebihi stok yang tersedia.");
+        return;
+      }
+
+      let updatedCart: CartItem[];
+
+      if (existingItem) {
+        updatedCart = cart.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + quantity }
+            : item
+        );
+      } else {
+        updatedCart = [
+          ...cart,
+          {
+            id: product.id,
+            name: product.name,
+            store: product.store,
+            price: product.price,
+            quantity,
+            contents: product.contents,
+            image: product.image,
+          },
+        ];
+      }
+
+      localStorage.setItem("yumrush-cart", JSON.stringify(updatedCart));
+      router.push("/cart");
+    } catch {
+      setMessage("Terjadi kesalahan saat menambahkan produk ke keranjang.");
     }
-
-    let updatedCart: CartItem[];
-
-    if (existingItem) {
-      updatedCart = cart.map((item) =>
-        item.id === product.id
-          ? { ...item, quantity: item.quantity + quantity }
-          : item
-      );
-    } else {
-      updatedCart = [
-        ...cart,
-        {
-          id: product.id,
-          name: product.name,
-          store: product.store,
-          price: product.price,
-          quantity,
-          contents: product.contents,
-          image: product.image,
-        },
-      ];
-    }
-
-    localStorage.setItem("yumrush-cart", JSON.stringify(updatedCart));
-    router.push("/cart");
   };
 
   return (
     <main className="min-h-screen bg-white text-[#252b25]">
-      <header className="flex items-center gap-5 border-b border-gray-100 px-5 py-5">
+      <header className="sticky top-0 z-20 flex items-center gap-5 border-b border-gray-100 bg-white px-5 py-4">
         <Link
           href="/explore"
-          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#e5eae5] text-3xl text-[#194d32]"
+          aria-label="Kembali ke Jelajahi"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#e5eae5] text-3xl text-[#194d32] transition hover:bg-[#f3f6f1]"
         >
           ←
         </Link>
-        <h1 className="text-2xl font-bold text-[#194d32]">Detail Menu</h1>
+
+        <h1 className="text-2xl font-bold text-[#194d32]">
+          Detail Menu
+        </h1>
       </header>
 
       <div className="mx-auto max-w-2xl pb-10">
         <img
           src={product.image}
           alt={product.name}
-          className="h-[420px] w-full object-cover"
+          className="h-[280px] w-full object-cover sm:h-[420px]"
         />
 
         <section className="relative -mt-7 rounded-t-[36px] bg-white px-5 pb-8 pt-7 sm:px-10">
-          <h2 className="text-3xl font-bold">{product.name}</h2>
+          <h2 className="text-2xl font-bold sm:text-3xl">
+            {product.name}
+          </h2>
 
           <p className="mt-5 text-xl font-bold text-[#194d32] underline">
             {product.store}
           </p>
 
-          <p className="mt-7 text-xl">
+          <p className="mt-7 text-lg sm:text-xl">
             <span className="font-bold text-[#a94116]">★</span>{" "}
             <strong className="text-[#194d32]">
               {product.rating} dari 5
@@ -136,61 +150,65 @@ export default function DetailPage() {
           </p>
 
           {product.price > 0 ? (
-            <>
-              <div className="mt-7">
-                <p className="text-3xl font-extrabold text-[#194d32]">
-                  Rp{product.price.toLocaleString("id-ID")}
-                  <span className="text-xl text-gray-600"> /paket</span>
-                </p>
+            <div className="mt-7">
+              <p className="text-3xl font-extrabold text-[#194d32]">
+                Rp{product.price.toLocaleString("id-ID")}
+                <span className="text-xl text-gray-600"> /paket</span>
+              </p>
 
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <span className="text-xl text-gray-500 line-through">
-                    Rp{product.oldPrice.toLocaleString("id-ID")}
-                  </span>
-                  <span className="rounded-lg bg-red-50 px-3 py-1 font-bold text-red-700">
-                    50% OFF
-                  </span>
-                </div>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <span className="text-xl text-gray-500 line-through">
+                  Rp{product.oldPrice.toLocaleString("id-ID")}
+                </span>
 
-                <p className="mt-3 text-lg text-gray-600">
-                  ◷ Promo Food Rescue
-                </p>
-                <p className="mt-3 font-bold text-gray-600">
-                  Sisa {product.stock} paket
-                </p>
-                <p className="mt-3 text-gray-600">
-                  Batas pemesanan online: <strong>20.45 WIB</strong>
-                </p>
+                <span className="rounded-lg bg-red-50 px-3 py-1 font-bold text-red-700">
+                  50% OFF
+                </span>
               </div>
-            </>
+
+              <p className="mt-3 text-lg text-gray-600">
+                ◷ Promo Food Rescue
+              </p>
+
+              <p className="mt-3 font-bold text-gray-600">
+                Sisa {product.stock} paket
+              </p>
+
+              <p className="mt-3 text-gray-600">
+                Batas pemesanan online: <strong>20.45 WIB</strong>
+              </p>
+            </div>
           ) : (
             <p className="mt-7 rounded-xl bg-[#f3f6f1] p-4 text-sm text-gray-600">
               Informasi harga, stok, dan paket produk ini belum tersedia.
             </p>
           )}
 
-          <div className="mt-10 rounded-[28px] bg-[#f3f6f1] p-6">
-            <h3 className="text-2xl font-bold text-[#194d32]">
+          <div className="mt-10 rounded-[28px] bg-[#f3f6f1] p-5 sm:p-6">
+            <h3 className="text-xl font-bold text-[#194d32] sm:text-2xl">
               Isi 1 Paket
             </h3>
-            <ul className="mt-6 list-inside list-disc text-xl">
+
+            <ul className="mt-6 list-inside list-disc text-lg">
               <li>{product.contents}</li>
             </ul>
           </div>
 
-          <div className="mt-7 rounded-[28px] bg-[#eaf4ec] p-6">
-            <h3 className="text-2xl font-bold text-[#194d32]">
+          <div className="mt-7 rounded-[28px] bg-[#eaf4ec] p-5 sm:p-6">
+            <h3 className="text-xl font-bold text-[#194d32] sm:text-2xl">
               Informasi Pengambilan & Konsumsi
             </h3>
 
             <div className="mt-8 border-b border-[#cbdccd] pb-5">
-              <p className="text-xl font-bold">Batas Pengambilan</p>
-              <p className="mt-2 text-lg">Maksimal pukul 20.45 WIB.</p>
+              <p className="text-lg font-bold">Batas Pengambilan</p>
+              <p className="mt-2 text-base sm:text-lg">
+                Maksimal pukul 20.45 WIB.
+              </p>
             </div>
 
             <div className="pt-5">
-              <p className="text-xl font-bold">Batas Konsumsi</p>
-              <p className="mt-2 text-lg">
+              <p className="text-lg font-bold">Batas Konsumsi</p>
+              <p className="mt-2 text-base sm:text-lg">
                 Perhatikan informasi kesegaran dan konsumsi produk dari merchant.
               </p>
             </div>
@@ -198,15 +216,22 @@ export default function DetailPage() {
 
           {product.price > 0 && (
             <div className="mt-8 rounded-2xl border border-gray-200 p-5">
-              <p className="font-bold text-[#194d32]">Jumlah Paket</p>
+              <p className="font-bold text-[#194d32]">
+                Jumlah Paket
+              </p>
 
-              <div className="mt-4 flex items-center justify-between">
-                <span className="text-gray-600">Pilih jumlah paket</span>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                <span className="text-gray-600">
+                  Pilih jumlah paket
+                </span>
 
                 <div className="flex items-center gap-5 rounded-full border px-4 py-2">
                   <button
+                    type="button"
+                    aria-label="Kurangi jumlah"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="text-xl font-bold text-[#194d32]"
+                    disabled={quantity <= 1}
+                    className="text-xl font-bold text-[#194d32] disabled:opacity-30"
                   >
                     −
                   </button>
@@ -214,10 +239,13 @@ export default function DetailPage() {
                   <span className="font-bold">{quantity}</span>
 
                   <button
+                    type="button"
+                    aria-label="Tambah jumlah"
                     onClick={() =>
                       setQuantity(Math.min(product.stock, quantity + 1))
                     }
-                    className="text-xl font-bold text-[#194d32]"
+                    disabled={quantity >= product.stock}
+                    className="text-xl font-bold text-[#194d32] disabled:opacity-30"
                   >
                     +
                   </button>
@@ -229,8 +257,9 @@ export default function DetailPage() {
               </p>
 
               <button
+                type="button"
                 onClick={addToCart}
-                className="mt-6 w-full rounded-2xl bg-[#194d32] px-5 py-4 text-lg font-bold text-white hover:bg-[#22633f]"
+                className="mt-6 w-full rounded-2xl bg-[#194d32] px-5 py-4 text-lg font-bold text-white transition hover:bg-[#22633f]"
               >
                 Tambah ke Keranjang
               </button>
@@ -245,5 +274,19 @@ export default function DetailPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+export default function DetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-white text-[#194d32]">
+          Memuat detail menu...
+        </main>
+      }
+    >
+      <DetailContent />
+    </Suspense>
   );
 }
