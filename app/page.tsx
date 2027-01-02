@@ -69,6 +69,25 @@ const popularFoods = [
   },
 ];
 
+const localStores = [
+  {
+    name: "Kopi Halaman",
+    image: "101.webp",
+  },
+  {
+    name: "Roti Pagi",
+    image: "117.webp",
+  },
+  {
+    name: "Dapur Kemiling",
+    image: "121.webp",
+  },
+  {
+    name: "Manis Lab Sukarame",
+    image: "123.webp",
+  },
+];
+
 function Icon({ type }: { type: string }) {
   const common = {
     fill: "none",
@@ -380,6 +399,46 @@ export default function Home() {
                           Promo berakhir
                         </span>
                       </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+
+            <section className="mt-9">
+              <div className="flex items-end justify-between">
+                <div>
+                  <h2 className="text-lg font-extrabold text-[#194d32]">Toko Lokal</h2>
+                  <p className="mt-1 text-xs text-[#858b85]">
+                    Kenali usaha kuliner di sekitarmu
+                  </p>
+                </div>
+                <Link href="/explore" className="text-xs font-bold text-[#164c32]">
+                  Lihat Semua
+                </Link>
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {localStores.map((store) => (
+                  <Link
+                    href="/explore"
+                    key={store.name}
+                    className="group overflow-hidden rounded-[18px] border border-[#edf0ed] bg-white transition-shadow hover:shadow-md"
+                  >
+                    <div className="h-[135px] overflow-hidden bg-[#f1f2ef] sm:h-[155px]">
+                      <img
+                        src={`/assets/explore/${store.image}`}
+                        alt={store.name}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-3 sm:p-4">
+                      <h3 className="text-xs font-extrabold text-[#303830] sm:text-sm">
+                        {store.name}
+                      </h3>
+                      <p className="mt-2 text-[11px] font-semibold text-[#164c32]">
+                        Kunjungi Toko →
+                      </p>
                     </div>
                   </Link>
                 ))}
