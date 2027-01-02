@@ -6,6 +6,41 @@ import Link from "next/link";
 
 const categories = ["Semua", "Bakery", "Makanan", "Camilan"];
 
+const stores = [
+  {
+    name: "Kopi Halaman",
+    category: "Cafe",
+    location: "Kedaton",
+    image: "/assets/explore/101.webp",
+    rating: "5,0",
+    reviews: "1 ulasan",
+  },
+  {
+    name: "Roti Pagi",
+    category: "Bakery",
+    location: "Teluk Betung",
+    image: "/assets/explore/117.webp",
+    rating: "4,5",
+    reviews: "2 ulasan",
+  },
+  {
+    name: "Dapur Kemiling",
+    category: "Restaurant",
+    location: "Kemiling",
+    image: "/assets/explore/121.webp",
+    rating: "5,0",
+    reviews: "1 ulasan",
+  },
+  {
+    name: "Manis Lab Sukarame",
+    category: "Dessert",
+    location: "Sukarame",
+    image: "/assets/explore/123.webp",
+    rating: null,
+    reviews: "Belum ada ulasan",
+  },
+];
+
 const foods = [
   {
     name: "Croissant Rescue Box",
@@ -68,10 +103,9 @@ export default function ExplorePage() {
 
   const filteredFoods = useMemo(() => {
     return foods.filter((food) => {
-      const matchSearch =
-        `${food.name} ${food.store}`
-          .toLowerCase()
-          .includes(search.toLowerCase());
+      const matchSearch = `${food.name} ${food.store}`
+        .toLowerCase()
+        .includes(search.toLowerCase());
 
       const matchCategory =
         category === "Semua" || food.category === category;
@@ -79,6 +113,14 @@ export default function ExplorePage() {
       return matchSearch && matchCategory;
     });
   }, [search, category]);
+
+  const filteredStores = useMemo(() => {
+    return stores.filter((store) =>
+      `${store.name} ${store.category} ${store.location}`
+        .toLowerCase()
+        .includes(search.toLowerCase())
+    );
+  }, [search]);
 
   return (
     <main className="min-h-screen bg-white pb-28 text-[#252525]">
@@ -95,7 +137,9 @@ export default function ExplorePage() {
             </div>
 
             <Link href="/" className="flex items-center gap-1 pt-3">
-              <span className="text-3xl font-black text-[#145c38]">🛒</span>
+              <span className="text-3xl font-black text-[#145c38]">
+                🛒
+              </span>
               <span className="text-xl font-extrabold text-[#145c38]">
                 yum<span className="text-[#ff914d]">rush</span>
               </span>
@@ -105,6 +149,10 @@ export default function ExplorePage() {
           <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="button"
+              onClick={() => {
+                setSearch("");
+                setCategory("Semua");
+              }}
               className="rounded-2xl bg-[#edf4ee] px-4 py-3 text-sm font-bold text-[#28563c]"
             >
               Restoran Terdekat
@@ -146,62 +194,76 @@ export default function ExplorePage() {
         </header>
 
         <section className="mt-7 px-5 sm:px-8">
-          <h2 className="text-base font-extrabold">
-            Restoran &amp; Bakery
-          </h2>
-
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5">
-            <Link
-              href="/detail"
-              className="overflow-hidden rounded-[22px] bg-[#f3f6f1]"
-            >
-              <div className="flex aspect-[1.35/1] items-center justify-center bg-[#e9eee7] text-sm font-semibold text-[#506254]">
-                Foto tidak tersedia
-              </div>
-              <div className="p-4">
-                <h3 className="font-extrabold">Kopi Halaman</h3>
-                <p className="mt-1 text-sm text-[#858585]">
-                  Cafe · Kedaton
-                </p>
-                <p className="mt-1 text-sm font-bold text-[#145c38]">
-                  <span className="text-[#a94b24]">★</span> 5,0
-                  <span className="font-normal text-[#858585]">
-                    {" "} (1 ulasan)
-                  </span>
-                </p>
-              </div>
-            </Link>
-
-            <Link
-              href="/detail"
-              className="overflow-hidden rounded-[22px] bg-[#f3f6f1]"
-            >
-              <div className="flex aspect-[1.35/1] items-center justify-center bg-[#e9eee7] text-sm font-semibold text-[#506254]">
-                Foto tidak tersedia
-              </div>
-              <div className="p-4">
-                <h3 className="font-extrabold">Roti Pagi</h3>
-                <p className="mt-1 text-sm text-[#858585]">
-                  Bakery · Teluk Betung
-                </p>
-                <p className="mt-1 text-sm font-bold text-[#145c38]">
-                  <span className="text-[#a94b24]">★</span> 4,5
-                  <span className="font-normal text-[#858585]">
-                    {" "} (2 ulasan)
-                  </span>
-                </p>
-              </div>
-            </Link>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-extrabold">
+              Restoran &amp; Bakery
+            </h2>
+            <span className="text-xs font-medium text-[#858585]">
+              {filteredStores.length} toko
+            </span>
           </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            {filteredStores.map((store) => (
+              <Link
+                key={store.name}
+                href="/detail"
+                className="group min-w-0 overflow-hidden rounded-[22px] bg-[#f3f6f1] transition-shadow hover:shadow-md"
+              >
+                <div className="aspect-[1.35/1] overflow-hidden bg-[#e9eee7]">
+                  <img
+                    src={store.image}
+                    alt={store.name}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+
+                <div className="p-3 sm:p-4">
+                  <h3 className="truncate text-sm font-extrabold sm:text-base">
+                    {store.name}
+                  </h3>
+
+                  <p className="mt-1 truncate text-xs text-[#858585] sm:text-sm">
+                    {store.category} · {store.location}
+                  </p>
+
+                  <p className="mt-2 text-xs font-bold text-[#145c38] sm:text-sm">
+                    {store.rating ? (
+                      <>
+                        <span className="text-[#a94b24]">★</span>{" "}
+                        {store.rating}
+                        <span className="font-normal text-[#858585]">
+                          {" "}
+                          ({store.reviews})
+                        </span>
+                      </>
+                    ) : (
+                      <span className="font-medium text-[#858585]">
+                        {store.reviews}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {filteredStores.length === 0 && (
+            <p className="py-8 text-center text-sm text-[#858585]">
+              Restoran tidak ditemukan.
+            </p>
+          )}
         </section>
 
         <section className="mt-7 px-5 sm:px-8">
           <h2 className="text-base font-extrabold">
             Menu di Bandar Lampung
           </h2>
+
           <p className="mt-2 text-sm text-[#858585]">
             34 produk di katalog
           </p>
+
           <p className="mt-1 text-sm text-[#858585]">
             Katalog demo · stok dan jadwal simulasi.
           </p>
@@ -220,13 +282,16 @@ export default function ExplorePage() {
                     className="h-full w-full object-cover"
                   />
                 </div>
+
                 <div className="p-3">
                   <h3 className="truncate text-sm font-bold">
                     {food.name}
                   </h3>
+
                   <p className="mt-1 truncate text-xs text-[#858585]">
                     {food.store}
                   </p>
+
                   <p className="mt-2 text-sm font-extrabold text-[#145c38]">
                     {food.price}
                   </p>
