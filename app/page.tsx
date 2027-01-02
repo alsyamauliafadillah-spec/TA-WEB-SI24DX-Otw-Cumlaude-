@@ -33,6 +33,42 @@ const foods = [
   { name: "Chocolate Cake", image: "123.webp" },
 ];
 
+const popularFoods = [
+  {
+    name: "Sushi Surprise Box",
+    seller: "Kopi Halaman",
+    image: "111.webp",
+    price: 25000,
+    originalPrice: 50000,
+    discount: "50%",
+    rating: "4.9",
+    reviews: "128 ulasan",
+    badge: "Terlaris",
+  },
+  {
+    name: "Tea & Pastry Pair",
+    seller: "Roti Pagi",
+    image: "117.webp",
+    price: 23500,
+    originalPrice: 47000,
+    discount: "50%",
+    rating: "4.8",
+    reviews: "96 ulasan",
+    badge: "Favorit",
+  },
+  {
+    name: "Bakery Surprise Box",
+    seller: "Dapur Kemiling",
+    image: "121.webp",
+    price: 23800,
+    originalPrice: 47600,
+    discount: "50%",
+    rating: "4.9",
+    reviews: "114 ulasan",
+    badge: "Food Rescue",
+  },
+];
+
 function Icon({ type }: { type: string }) {
   const common = {
     fill: "none",
@@ -80,6 +116,9 @@ const navigation = [
   { name: "Pesanan", href: "/orders", icon: "orders" },
   { name: "Profil", href: "/profile", icon: "user" },
 ];
+
+const formatPrice = (price: number) =>
+  `Rp${price.toLocaleString("id-ID")}`;
 
 export default function Home() {
   return (
@@ -266,6 +305,81 @@ export default function Home() {
                     </div>
                     <div className="p-3">
                       <h3 className="text-xs font-bold text-[#303830]">{food.name}</h3>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+
+            <section className="mt-9">
+              <div className="flex items-end justify-between">
+                <div>
+                  <h2 className="text-lg font-extrabold text-[#194d32]">Populer di Bandar Lampung</h2>
+                  <p className="mt-1 text-xs text-[#858b85]">
+                    Pilihan favorit dari usaha kuliner lokal
+                  </p>
+                </div>
+                <Link href="/explore" className="text-xs font-bold text-[#164c32]">
+                  Lihat Semua
+                </Link>
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {popularFoods.map((food) => (
+                  <Link
+                    href="/explore"
+                    key={food.name}
+                    className="group overflow-hidden rounded-[18px] border border-[#edf0ed] bg-white transition-shadow hover:shadow-md"
+                  >
+                    <div className="relative h-[180px] overflow-hidden bg-[#f1f2ef]">
+                      <img
+                        src={`/assets/explore/${food.image}`}
+                        alt={food.name}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+
+                      <span className="absolute left-3 top-3 rounded-full bg-[#164c32] px-3 py-1.5 text-[10px] font-bold text-white">
+                        {food.badge}
+                      </span>
+
+                      <span className="absolute left-3 bottom-3 rounded-lg bg-[#ff8735] px-2.5 py-1.5 text-xs font-extrabold text-[#44240f]">
+                        -{food.discount}
+                      </span>
+
+                      <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#687168] shadow-sm">
+                        <Icon type="heart" />
+                      </span>
+                    </div>
+
+                    <div className="p-4">
+                      <p className="text-[11px] font-medium text-[#858b85]">
+                        {food.seller}
+                      </p>
+
+                      <h3 className="mt-1 text-sm font-extrabold text-[#303830]">
+                        {food.name}
+                      </h3>
+
+                      <div className="mt-3 flex items-center gap-2">
+                        <span className="text-base font-extrabold text-[#164c32]">
+                          {formatPrice(food.price)}
+                        </span>
+                        <span className="text-xs text-[#a0a6a0] line-through">
+                          {formatPrice(food.originalPrice)}
+                        </span>
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between border-t border-[#edf0ed] pt-3">
+                        <div className="flex items-center gap-1.5 text-xs text-[#687168]">
+                          <span className="text-[#f5a623]">★</span>
+                          <span className="font-bold text-[#303830]">{food.rating}</span>
+                          <span>({food.reviews})</span>
+                        </div>
+
+                        <span className="rounded-full bg-[#f1f2ef] px-2.5 py-1 text-[10px] font-semibold text-[#858b85]">
+                          Promo berakhir
+                        </span>
+                      </div>
                     </div>
                   </Link>
                 ))}
