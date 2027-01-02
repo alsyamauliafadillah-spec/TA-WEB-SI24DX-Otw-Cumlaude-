@@ -1,15 +1,19 @@
 
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
-const orderData: Record<string, {
-  name: string;
-  store: string;
-  price: string;
-  status: string;
-}> = {
+const orderData: Record<
+  string,
+  {
+    name: string;
+    store: string;
+    price: string;
+    status: string;
+  }
+> = {
   "YR-1001": {
     name: "Mixed Rescue Meals",
     store: "Riwayat Pesanan Yumrush",
@@ -36,7 +40,7 @@ const orderData: Record<string, {
   },
 };
 
-export default function OrderDetailPage() {
+function OrderDetailContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("order") || "YR-1001";
   const order = orderData[orderId] || orderData["YR-1001"];
@@ -86,5 +90,19 @@ export default function OrderDetailPage() {
         </Link>
       </div>
     </main>
+  );
+}
+
+export default function OrderDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#fffaf5] p-6">
+          Memuat detail pesanan...
+        </main>
+      }
+    >
+      <OrderDetailContent />
+    </Suspense>
   );
 }
